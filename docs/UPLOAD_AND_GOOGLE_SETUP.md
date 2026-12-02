@@ -11,9 +11,9 @@ The app implements optional upload of the same receipt captured by CameraX. Spee
 
 Uploads show a busy state and failures offer **Retry receipt upload**. The local image remains available; retries reuse the expense's object path. Uploads require a connection and time out after two minutes. Rotation retains the ViewModel operation; process death or leaving the screen can interrupt it, after which the user can retry from the saved ledger entry. Downloads show loading/error/retry states, use authenticated Firebase SDK access, and keep remote image data in memory rather than a shared disk cache.
 
-Storage rules allow only the expense payer, while still a member, to upload a JPEG up to 5 MiB for an existing expense with a receipt. Current members may read. Published objects cannot be overwritten or deleted by clients. Membership and the expense require two Firestore lookups. All other paths are denied. Rules validate MIME metadata and size; the Android encoder produces actual JPEG bytes, but rules cannot inspect the file's binary encoding.
+Storage rules allow only the expense payer, while still a member, to create a JPEG up to 2 MiB using an immutable upload permit. The project has a lifetime cap of 1,000 reservations, with 20 per account per rolling 24 hours and a 60-second cooldown. Current members may read. Objects cannot be overwritten or deleted by clients, even before the availability flag is written. Membership and the permit require two Storage rule lookups. See [upload limits, initialization and cost limitations](UPLOAD_SAFETY.md). Rules validate MIME metadata and size; the Android encoder produces JPEG bytes, but rules cannot inspect the binary encoding.
 
-Firestore permits only the payer to change `receiptUploaded` from absent/false to true, without changing the money or other fields. There is no atomic transaction spanning Storage and Firestore: this flag is a UI availability marker, not a security authority. Firestore rules cannot prove that bytes exist in Storage. If the upload finishes but the flag write fails, retry uploads to the same path and retries the flag. Access always depends on actual membership. A malicious payer can mark their own missing receipt as uploaded; the viewer then reports a download error. Client deletion of expenses can orphan uploaded files; administrative cleanup is manual. Previously downloaded images cannot be revoked from someone who already saved a copy.
+Firestore permits only the payer to change `receiptUploaded` from absent/false to true, without changing the money or other fields. There is no atomic transaction spanning Storage and Firestore: this flag is a UI availability marker, not a security authority. Firestore rules cannot prove bytes exist in Storage. If upload succeeds but the flag write fails, retry checks object metadata and repairs the flag without re-uploading. Storage authorization depends on membership and a permanently consumed permit, not the availability flag. A malicious payer can mark their own missing receipt as uploaded; the viewer then reports a download error. Client deletion of expenses can orphan uploaded files; administrative cleanup is manual. Previously downloaded images cannot be revoked from someone who already saved a copy.
 
 ### Local demo without billing
 
@@ -34,7 +34,7 @@ adb reverse tcp:9199 tcp:9199
 .\gradlew.bat installDebug '-Proomease.useEmulator=true'
 ```
 
-The explicit debug flag selects `config/emulator/firebase-demo.json`; these are fake local identifiers, not credentials for a live project. The demo config has no Google OAuth client. Normal builds never fall back to it, and release builds always disable emulator connections.
+The explicit debug flag selects `config/emulator/firebase-demo.json`; these are fake local identifiers, not credentials for a live project. Initialize the emulator's receipt control once using the instructions in [UPLOAD_SAFETY.md](UPLOAD_SAFETY.md) before trying an upload. The demo config has no Google OAuth client. Normal builds never fall back to it, and release builds always disable emulator connections.
 
 ### Live Storage setup (requires separate approval)
 

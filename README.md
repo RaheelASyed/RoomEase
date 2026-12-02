@@ -92,6 +92,7 @@ UI (Compose screens, stateless + wrapper "Route" composables)        L4, L6, L8
 ### Design decisions that differ from the mockups
 - **Tabs:** the Figma bottom bar is Home/Social/Money/Chores/Docs. The project requires four distinct signed-in screens, so the app uses **Chores / Expenses / Chat / Settings** in the same visual style.
 - **Optional receipt uploads:** photos start in app-private storage. After saving, the payer can expand the ledger entry and tap **Upload receipt**. Current household members can view the uploaded image. Avatars still use initials.
+- **Upload abuse limits:** 1,000 reservations for the project lifetime, 20 per account per rolling 24 hours, at least 60 seconds apart, and immutable JPEG files up to 2 MiB. These are enforced by rules, not only the UI. See [upload safety](docs/UPLOAD_SAFETY.md) for required initialization and limits of billing protection.
 - **No chore-swap feature:** there was no existing chore-swap implementation to keep, so none was added.
 
 ---

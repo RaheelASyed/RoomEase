@@ -5,20 +5,20 @@ service firebase.storage {
       return request.auth != null
         && firestore.exists(/databases/(default)/documents/households/$(hid)/members/$(request.auth.uid));
     }
-    function expense(hid, eid) {
-      return firestore.get(/databases/(default)/documents/households/$(hid)/expenses/$(eid)).data;
+    function permit(eid) {
+      return firestore.get(/databases/(default)/documents/receiptUploadPermits/$(eid)).data;
     }
     // No public download URLs. Only current household members may read a receipt.
     match /households/{hid}/expenses/{eid}/receipt.jpg {
-      allow read: if member(hid) && expense(hid, eid).hasReceipt == true;
-      // Stable path makes retries replace the incomplete upload rather than create duplicates.
-      // Once published, receipt bytes are immutable. Deletion is intentionally denied.
-      allow create, update: if member(hid)
-        && expense(hid, eid).paidBy == request.auth.uid
-        && expense(hid, eid).hasReceipt == true
-        && expense(hid, eid).get('receiptUploaded', false) == false
+      allow read: if member(hid) && permit(eid).householdId == hid && permit(eid).expenseId == eid;
+      // A permanent Firestore reservation gates each exact object path. Even before the
+      // availability flag is written, overwrite/delete is denied. Retrying checks metadata.
+      allow create: if resource == null && member(hid)
+        && permit(eid).uid == request.auth.uid
+        && permit(eid).householdId == hid && permit(eid).expenseId == eid
+        && request.time < permit(eid).createdAt + duration.value(24, 'h')
         && request.resource.size > 0
-        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.size <= 2 * 1024 * 1024
         && request.resource.contentType == 'image/jpeg';
     }
   }

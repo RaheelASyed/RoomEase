@@ -107,7 +107,7 @@ These check the server rules through the real UI. The full rule suite runs with 
 - [ ] **S1 Outsider sees nothing.** As Carol (not a member), the app stays on onboarding.
   - In the Emulator UI → Firestore, Maple House's chores and messages exist, yet nothing from them appears anywhere in Carol's app.
 - [ ] **S2 Non-assignee can't complete.** On a chore assigned to Bob, Alice's card has **no checkbox** (Bob's avatar is shown instead).
-- [ ] **S3 Rule tests pass.** Run `cd firestore-tests && npm test`. **Expected:** `pass 47`, `fail 0` across Firestore and Storage rules.
+- [ ] **S3 Rule tests pass.** Run `cd firestore-tests && npm test`. **Expected:** `pass 60`, `fail 0` across Firestore, Storage, and upload-quota rules.
 
 ## 4. Chores (C)
 

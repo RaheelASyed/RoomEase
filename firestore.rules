@@ -18,6 +18,65 @@ service cloud.firestore {
     function memberDoc(hid, u) { return /databases/$(database)/documents/households/$(hid)/members/$(u); }
     function joinRequestDoc(hid, u) { return /databases/$(database)/documents/households/$(hid)/joinRequests/$(u); }
     function inviteDoc(code) { return /databases/$(database)/documents/inviteCodes/$(code); }
+    function uploadPermit(id) { return /databases/$(database)/documents/receiptUploadPermits/$(id); }
+    function uploadGlobal() { return /databases/$(database)/documents/receiptUploadControl/global; }
+    function uploadLimit(uid) { return /databases/$(database)/documents/receiptUploadLimits/$(uid); }
+
+    // Receipts consume permanent, bounded reservations. Only an administrator can initialize
+    // or reset the project counter / kill switch. Every reservation updates all three docs.
+    match /receiptUploadControl/global {
+      allow get: if signedIn();
+      allow update: if signedIn()
+        && resource.data.enabled == true
+        && changedKeys().hasOnly(['count', 'lastPermitId', 'updatedAt'])
+        && data().count is int && data().count == resource.data.count + 1
+        && data().count <= 1000
+        && str(data().lastPermitId, 1, 128)
+        && !exists(uploadPermit(data().lastPermitId))
+        && getAfter(uploadPermit(data().lastPermitId)).data.uid == me()
+        && data().updatedAt == request.time;
+    }
+
+    match /receiptUploadLimits/{uid} {
+      allow get: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && data().keys().hasOnly(['count', 'windowStartedAt', 'lastReservedAt', 'lastPermitId'])
+        && data().keys().hasAll(['count', 'windowStartedAt', 'lastReservedAt', 'lastPermitId'])
+        && data().count is int && data().count >= 1 && data().count <= 20
+        && data().lastReservedAt == request.time
+        && str(data().lastPermitId, 1, 128)
+        && !exists(uploadPermit(data().lastPermitId))
+        && getAfter(uploadPermit(data().lastPermitId)).data.uid == uid
+        && (
+          (!exists(uploadLimit(uid)) && data().count == 1 && data().windowStartedAt == request.time)
+          || (exists(uploadLimit(uid))
+            && request.time >= resource.data.lastReservedAt + duration.value(60, 's')
+            && ((request.time < resource.data.windowStartedAt + duration.value(24, 'h')
+                  && data().windowStartedAt == resource.data.windowStartedAt
+                  && data().count == resource.data.count + 1)
+                || (request.time >= resource.data.windowStartedAt + duration.value(24, 'h')
+                  && data().windowStartedAt == request.time && data().count == 1)))
+        );
+    }
+
+    match /receiptUploadPermits/{permitId} {
+      allow get: if signedIn() && (!exists(uploadPermit(permitId)) || resource.data.uid == me());
+      allow create: if signedIn()
+        && data().keys().hasOnly(['uid', 'householdId', 'expenseId', 'createdAt'])
+        && data().keys().hasAll(['uid', 'householdId', 'expenseId', 'createdAt'])
+        && data().uid == me() && data().expenseId == permitId
+        && str(data().householdId, 1, 128)
+        && isMember(data().householdId)
+        && get(/databases/$(database)/documents/households/$(data().householdId)/expenses/$(permitId)).data.paidBy == me()
+        && get(/databases/$(database)/documents/households/$(data().householdId)/expenses/$(permitId)).data.hasReceipt == true
+        && data().createdAt == request.time
+        && get(uploadGlobal()).data.enabled == true
+        && getAfter(uploadGlobal()).data.count == get(uploadGlobal()).data.count + 1
+        && getAfter(uploadGlobal()).data.lastPermitId == permitId
+        && getAfter(uploadLimit(me())).data.lastPermitId == permitId
+        && getAfter(uploadLimit(me())).data.lastReservedAt == request.time;
+      // No updates/deletes: deleting an expense or switching households cannot refund a slot.
+    }
 
     // members/{uid} is the only authority for membership. users/{uid}.householdId is never trusted for access.
     function isMember(hid) { return signedIn() && exists(memberDoc(hid, me())); }
