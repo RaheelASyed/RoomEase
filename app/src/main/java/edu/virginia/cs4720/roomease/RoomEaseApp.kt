@@ -5,6 +5,8 @@ import android.content.Context
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
+import com.google.firebase.storage.FirebaseStorage
+import edu.virginia.cs4720.roomease.data.ReceiptUploadRepository
 import edu.virginia.cs4720.roomease.data.AuthRepository
 import edu.virginia.cs4720.roomease.data.ChatRepository
 import edu.virginia.cs4720.roomease.data.ChoreRepository
@@ -25,7 +27,7 @@ class AppContainer(context: Context) {
 
     init {
         // Debug builds can point at the local Firebase Emulator Suite: ./gradlew installDebug -Proomease.useEmulator=true
-        // then forward the ports to the device: adb reverse tcp:9099 tcp:9099 && adb reverse tcp:8080 tcp:8080
+        // Forward Auth 9099, Firestore 8080 and Storage 9199 with adb reverse.
         if (BuildConfig.USE_FIREBASE_EMULATOR) {
             auth.useEmulator(EMULATOR_HOST, 9099)
             db.useEmulator(EMULATOR_HOST, 8080)
@@ -40,6 +42,12 @@ class AppContainer(context: Context) {
     val chatRepository = ChatRepository(db, writeErrors)
     val settingsRepository = SettingsRepository(context)
     val receiptImageStore = ReceiptImageStore(context.filesDir)
+    // Lazy: manual expenses and local scans also work before a bucket is configured.
+    val receiptUploadRepository = ReceiptUploadRepository(db) {
+        val storage = FirebaseStorage.getInstance()
+        if (BuildConfig.USE_FIREBASE_EMULATOR) storage.useEmulator(EMULATOR_HOST, 9199)
+        storage
+    }
     val receiptTextRecognizer = ReceiptTextRecognizer(context)
 
     private companion object {

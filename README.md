@@ -12,7 +12,7 @@ The design follows the Figma *Mockups v2 (Android)* page: brand green `#1E7D5A` 
 
 ### Requirements
 - Android Studio (2026.x) with Android SDK 37. The project targets SDK 37 and requires at least SDK 26.
-- A Firebase project on the free **Spark** plan. No billing, Cloud Functions or Cloud Storage are used.
+- Firebase Auth and Firestore work on **Spark**. Optional receipt uploads use Cloud Storage, which requires **Blaze** for a live project. Local emulator uploads need no billing. No Cloud Functions are used. See [receipt upload and Google sign-in setup](docs/UPLOAD_AND_GOOGLE_SETUP.md). Billing and live deployment remain manual approval steps.
 
 ### Firebase console (one time)
 1. **Register the Android app** with package `edu.virginia.cs4720.roomease`.
@@ -54,15 +54,15 @@ Open the project in Android Studio and press **Run**, or:
 cd firestore-tests && npm install && cd ..
 ```
 ```bash
-./firestore-tests/node_modules/.bin/firebase emulators:start --only auth,firestore --project <your-project-id>
+./firestore-tests/node_modules/.bin/firebase emulators:start --only auth,firestore,storage --project demo-roomease
 ```
 ```bash
 ./gradlew installDebug -Proomease.useEmulator=true
 ```
 ```bash
-adb reverse tcp:9099 tcp:9099 && adb reverse tcp:8080 tcp:8080
+adb reverse tcp:9099 tcp:9099 && adb reverse tcp:8080 tcp:8080 && adb reverse tcp:9199 tcp:9199
 ```
-Debug builds with `-Proomease.useEmulator=true` connect to `127.0.0.1:9099` (Auth) and `127.0.0.1:8080` (Firestore). `adb reverse` forwards those ports from the device to your computer.
+Debug builds with `-Proomease.useEmulator=true` select the public `config/emulator/firebase-demo.json` and connect to `127.0.0.1:9099` (Auth), `:8080` (Firestore), and `:9199` (Storage). `adb reverse` forwards those ports from the device to your computer. On PowerShell quote the property: `./gradlew.bat installDebug '-Proomease.useEmulator=true'`. This demo configuration cannot verify real Google account sign-in. Normal builds still require your real `app/google-services.json`. Release builds never enable the emulator flag.
 
 We don't use `10.0.2.2` because Android 17 (API 37) blocks apps from reaching local-network addresses without an extra permission. Loopback through `adb reverse` works on both emulators and USB-connected phones. Plain-HTTP (cleartext) access to the emulator is allowed **only in debug builds** (`app/src/debug/res/xml/network_security_config.xml`).
 
@@ -91,7 +91,7 @@ UI (Compose screens, stateless + wrapper "Route" composables)        L4, L6, L8
 
 ### Design decisions that differ from the mockups
 - **Tabs:** the Figma bottom bar is Home/Social/Money/Chores/Docs. The project requires four distinct signed-in screens, so the app uses **Chores / Expenses / Chat / Settings** in the same visual style.
-- **No photos or file uploads:** Cloud Storage costs money, so the app uses initials avatars, and receipt photos never leave the phone.
+- **Optional receipt uploads:** photos start in app-private storage. After saving, the payer can expand the ledger entry and tap **Upload receipt**. Current household members can view the uploaded image. Avatars still use initials.
 - **No chore-swap feature:** there was no existing chore-swap implementation to keep, so none was added.
 
 ---
@@ -108,7 +108,7 @@ Everything is denied by default. Every collection below has explicit rules in `f
 | `households/{hid}/members/{uid}` | `uid, displayName, role (owner\|member), joinedAt` | Listen to own doc (routing); list the roster | The **membership authority**. You can always `get` your own doc; members can list the roster. Create is allowed **only** for the founding owner in the creation batch, or for a joiner whose `joinRequests/{uid}` the owner has **approved**. Either way the account must have had no household before. No updates. **Only the owner can delete (remove) a member**, never themselves or another owner. |
 | `households/{hid}/joinRequests/{uid}` | `uid, displayName, email, code, status, createdAt, decidedBy, decidedAt` | Owner: `where status == pending`; joiner: listen to own doc | The joiner creates their own request with `status: pending` and the household's real code. Only the owner can change the status (once) to `approved` or `declined`. The joiner can withdraw. |
 | `households/{hid}/chores/{id}` | `title, assigneeId, assigneeName, createdBy, createdByName, dueDate, done, completedAt, repeat (none\|daily\|weekly\|biweekly\|monthly), rotate, lastCompletedBy, lastCompletedAt, createdAt` | `orderBy dueDate` (live) | Members read. A member creates with `createdBy` = themselves and an assignee who is a member. **Only the assignee** can tick a one-off chore (`done`/`completedAt`). **Only the assignee** can complete a *repeating* chore, which moves it on in place: a later `dueDate`, the next member if it rotates, and `lastCompletedBy` = themselves at server time. Only that same person can undo it. Any member can **edit** title, assignee (must be a member), due date, repeat and rotate. `createdBy` and completion fields can't be edited. The creator or owner can delete. |
-| `households/{hid}/expenses/{id}` | `description, merchant, totalCents (int), paidBy, paidByName, participantIds (1–8 members, unique), hasReceipt, createdAt` | `orderBy createdAt desc limit 200` (live) | Members read. The payer must be the writer, every participant must be a current member, the amount is in integer cents and greater than 0, and only the listed fields are allowed (so no image bytes). Expenses are append-only; the payer can delete. |
+| `households/{hid}/expenses/{id}` | `description, merchant, totalCents (int), paidBy, paidByName, participantIds (1–8 members, unique), hasReceipt, createdAt, receiptUploaded (optional; defaults false)` | `orderBy createdAt desc limit 200` (live) | Members read. The payer must be the writer, participants must be current members, and cents must be a positive integer. Financial fields are immutable. Only the payer may change receiptUploaded from false to true for an expense with a receipt. Image bytes stay out of Firestore. |
 | `households/{hid}/messages/{id}` | `text (1–1000), senderId, senderName, createdAt` | `orderBy createdAt limitToLast 200` (live) | Members read. `senderId` must equal the writer (no forged senders), and `createdAt` must be the server time. No edits or deletes. |
 
 **Indexes:** every query uses a single field, so `firestore.indexes.json` is empty and kept for deploys.
@@ -147,7 +147,7 @@ Guessing a household ID, or even knowing the code, never grants membership.
 - **Pending sync:** listeners use `MetadataChanges.INCLUDE`.
   - Unconfirmed writes show **"Pending sync"** (chores, expenses) or **"Sending…"** (chat).
   - If the server rejects a queued write, a snackbar explains why.
-- **Receipt privacy:** photos are excluded from cloud backup and device transfer (`backup_rules.xml`, `data_extraction_rules.xml`). Only the confirmed merchant and total reach Firestore.
+- **Receipt privacy:** local photos are excluded from cloud backup and device transfer (`backup_rules.xml`, `data_extraction_rules.xml`). Explicit uploads go to `households/{hid}/expenses/{id}/receipt.jpg` in Storage; `storage.rules` checks membership against Firestore. The payer uploads, current members read, and published files cannot be overwritten or deleted by clients. Uploads strip EXIF metadata. The app uses authenticated SDK downloads instead of publishing download URLs. Firestore stores only metadata, including `receiptUploaded` after upload success. See the setup guide for cross-service consistency limits.
 
 ---
 
@@ -163,7 +163,8 @@ Guessing a household ID, or even knowing the code, never grants membership.
 | Chores: create, assign, due date, assignee ticks the checkbox, live for the creator; edit; delete (creator/owner, with confirmation); repeating chores with optional rotation and Undo; weekly progress and sections | `ui/chores/*`, `ChoreRepository`, `domain/ChoreSchedule.kt` |
 | Owner removes members (with an "Are you sure?" confirmation) | Settings → Members, `HouseholdRepository.removeMember`, rules |
 | Expenses: select roommates, split, ledger, integer cents, deterministic leftover | `ui/expenses/*`, `domain/ExpenseSplit.kt` |
-| Scan receipt: in-app CameraX, capture/preview/retake/review, on-device OCR, editable, manual fallback, photo stays on the device | `ui/expenses/ReceiptCamera.kt`, `ReceiptTextRecognizer`, `domain/ReceiptParser.kt` |
+| Scan receipt: in-app CameraX, capture/preview/retake/review, on-device OCR, editable, manual fallback | `ui/expenses/ReceiptCamera.kt`, `ReceiptTextRecognizer`, `domain/ReceiptParser.kt` |
+| Upload the scanned receipt; current household members view it; retry failures | `ReceiptUploadRepository`, `SharedReceiptPhoto`, `storage.rules` |
 | Chat: live, sender shown, pending vs synced, saved drafts | `ui/chat/*`, `ChatRepository` |
 | Mic dictation into an editable composer, permission denial and error handling | `ui/chat/SpeechToText.kt`, `ChatRoute` |
 | Settings in DataStore: theme mode, default chore view, default split; each visibly applied and kept across relaunch | `data/SettingsRepository.kt`, `MainActivity`, `ChoresViewModel`, `AddExpenseViewModel` |
@@ -179,6 +180,7 @@ Guessing a household ID, or even knowing the code, never grants membership.
 | DataStore settings (3 settings) | 15 | Implemented |
 | Google sign-in | 10 | Implemented; needs SHA-1 + Google provider in the console |
 | **Baseline total** | **75** | |
+| Receipt file upload | TBD | Implemented; confirm instructor XP category/value; excluded from the baseline until approved. |
 | Speech-to-Text (dictation for the microphone category) | 25 | **Conditional: pending instructor approval.** Not counted until approved. |
 
 ---
@@ -207,7 +209,7 @@ Use two phones or emulators, or sign out and back in on one.
   - Allow the camera → capture → Retake → capture → Use photo.
   - The merchant and total are pre-filled (or a "couldn't read" message appears) and both stay editable.
   - Split between A and B → Save.
-  - The ledger shows B owing half. The expanded row shows the photo with a "stays on this device" note. On B's phone the photo is absent.
+  - The ledger shows B owing half. Expand the entry and tap **Upload receipt**. After success, B can expand the same expense and view the photo. Before upload, it stays on A's phone.
 - [ ] **Interruption:** while the scan review is open, press Home (or take a call) and come back. The preview is still there and the camera was released.
 - [ ] **Settings:**
   - Dark → the whole app turns dark.
@@ -219,6 +221,8 @@ Use two phones or emulators, or sign out and back in on one.
 ---
 
 ## 7. Commands and checks actually run (Nov 18, 2026)
+
+These are historical checks. Current receipt-upload validation (31 unit tests, 47 security tests, successful debug build, and lint with no errors) is recorded in [the upload and Google setup guide](docs/UPLOAD_AND_GOOGLE_SETUP.md#validation-performed-for-this-change). Device checks and real Google sign-in remain pending.
 
 | Command | Result |
 |---|---|

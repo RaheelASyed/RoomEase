@@ -92,7 +92,8 @@ data class Expense(
     val participantIds: List<String> = emptyList(),
     val hasReceipt: Boolean = false,
     val createdAt: Timestamp? = null,
-    val pendingSync: Boolean = false
+    val pendingSync: Boolean = false,
+    val receiptUploaded: Boolean = false
 )
 
 /** households/{householdId}/messages/{messageId} */
@@ -164,6 +165,7 @@ fun DocumentSnapshot.toExpense(): Expense = Expense(
     paidByName = getString("paidByName").orEmpty(),
     participantIds = (get("participantIds") as? List<String>).orEmpty(),
     hasReceipt = getBoolean("hasReceipt") ?: false,
+    receiptUploaded = getBoolean("receiptUploaded") ?: false,
     createdAt = getTimestamp("createdAt", ESTIMATE),
     pendingSync = metadata.hasPendingWrites()
 )

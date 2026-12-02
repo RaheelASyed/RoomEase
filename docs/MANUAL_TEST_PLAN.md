@@ -16,18 +16,18 @@ Each test has steps, an **expected result** someone else could check (Lecture 14
 cd ~/AndroidStudioProjects/RoomEase/firestore-tests && npm install
 ```
 ```bash
-cd ~/AndroidStudioProjects/RoomEase && ./firestore-tests/node_modules/.bin/firebase emulators:start --only auth,firestore --project <your-project-id>
+cd ~/AndroidStudioProjects/RoomEase && ./firestore-tests/node_modules/.bin/firebase emulators:start --only auth,firestore,storage --project demo-roomease
 ```
 In a second terminal, for **each** running emulator (use the serial shown by `adb devices`):
 ```bash
-adb -s emulator-5554 reverse tcp:9099 tcp:9099 && adb -s emulator-5554 reverse tcp:8080 tcp:8080
+adb -s emulator-5554 reverse tcp:9099 tcp:9099 && adb -s emulator-5554 reverse tcp:8080 tcp:8080 && adb -s emulator-5554 reverse tcp:9199 tcp:9199
 ```
 ```bash
 ./gradlew installDebug -Proomease.useEmulator=true
 ```
 ⚠️ Run `adb reverse` again every time an emulator restarts. Google sign-in (test A6) doesn't work against the Auth emulator in this setup; test it with Option B.
 
-**Option B: your live Firebase project.** First publish `firestore.rules` in the Firebase console (Firestore → Rules → Publish). Until then every request is denied.
+**Option B: your live Firebase project.** Follow [upload and Google sign-in setup](UPLOAD_AND_GOOGLE_SETUP.md). Publish the reviewed Firestore and Storage rules only with approval; live receipt uploads require an approved Blaze plan and configured bucket. Google sign-in requires the provider, fingerprints and real Android configuration.
 - Then run the app normally from Android Studio (▶ Run).
 
 ### 0.2 Devices
@@ -107,7 +107,7 @@ These check the server rules through the real UI. The full rule suite runs with 
 - [ ] **S1 Outsider sees nothing.** As Carol (not a member), the app stays on onboarding.
   - In the Emulator UI → Firestore, Maple House's chores and messages exist, yet nothing from them appears anywhere in Carol's app.
 - [ ] **S2 Non-assignee can't complete.** On a chore assigned to Bob, Alice's card has **no checkbox** (Bob's avatar is shown instead).
-- [ ] **S3 Rule tests pass.** Run `cd firestore-tests && npm test`. **Expected:** `pass 39`, `fail 0`.
+- [ ] **S3 Rule tests pass.** Run `cd firestore-tests && npm test`. **Expected:** `pass 47`, `fail 0` across Firestore and Storage rules.
 
 ## 4. Chores (C)
 
@@ -169,10 +169,14 @@ Set up the fake receipt first (section 0.4). A clear, flat, well-lit receipt ima
 - [ ] **R6 Unreadable receipt.** Point the camera at a blank wall → **Use photo**.
   **Expected:** a red message "We couldn't read this receipt. Enter the details below." The form stays usable.
 - [ ] **R7 Save with receipt.** Correct the fields if needed → **Save expense**.
-  **Expected:** the ledger row has a phone icon ("Receipt photo saved on this device"). Expanding it shows the photo and the "stays on this device" note.
+  **Expected:** the ledger row has a phone icon ("Receipt photo saved on this device"). Expanding it shows the photo and the **Upload receipt** action for the payer once synced.
   - On **Bob's** device, the same expense shows "Receipt photo is on the phone that scanned it."
   - In the Emulator UI, the expense document has **no image field**, only `merchant`, `totalCents`, `hasReceipt`, etc.
 - [ ] **R8 Remove photo.** Before saving, tap **Remove photo**. **Expected:** back to the **Scan receipt** button; the expense saves without a receipt.
+- [ ] **R9 Upload the scanned receipt.** As Alice, expand the saved entry and tap **Upload receipt**. **Expected:** uploading indicator, then "Receipt shared with your household". Bob expands the same entry on another device and sees the image. Firestore stores `receiptUploaded: true`, never image bytes.
+- [ ] **R10 Failed upload.** Disable the network before uploading. **Expected:** an error/retry after timeout, photo still present, no extra expense. Reconnect and retry; only one object path is used.
+- [ ] **R11 Access control.** Run `npm test` in `firestore-tests`. **Expected:** receipt uploads enforce payer, membership, image type, size and exact path; outsiders cannot read; published photos cannot be overwritten.
+- [ ] **R12 Upload interruption.** Rotate while uploading, then separately kill the app during an upload. **Expected:** rotation retains the operation; after restart, the saved photo remains and Upload receipt can retry if needed.
 
 ## 7. Chat (M)
 

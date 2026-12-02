@@ -10,6 +10,7 @@ import edu.virginia.cs4720.roomease.data.ExpenseRepository
 import edu.virginia.cs4720.roomease.data.HouseholdRepository
 import edu.virginia.cs4720.roomease.data.ReceiptImageStore
 import edu.virginia.cs4720.roomease.data.ReceiptTextRecognizer
+import edu.virginia.cs4720.roomease.data.ReceiptUploadRepository
 import edu.virginia.cs4720.roomease.data.SettingsRepository
 import edu.virginia.cs4720.roomease.data.SplitDefault
 import edu.virginia.cs4720.roomease.data.friendlyMessage
@@ -20,6 +21,8 @@ import edu.virginia.cs4720.roomease.domain.Money
 import edu.virginia.cs4720.roomease.domain.Validation
 import edu.virginia.cs4720.roomease.ui.session.container
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -46,7 +49,9 @@ data class ExpensesUiState(
     /** uid -> cents; positive = they owe me, negative = I owe them. */
     val balances: Map<String, Long> = emptyMap(),
     val receiptsOnDevice: Set<String> = emptySet(),
-    val expandedId: String? = null
+    val expandedId: String? = null,
+    val uploadingReceipts: Set<String> = emptySet(),
+    val uploadErrors: Map<String, String> = emptyMap()
 ) {
     val youOwe: Long get() = balances.values.filter { it < 0 }.sumOf { -it }
     val youAreOwed: Long get() = balances.values.filter { it > 0 }.sum()
@@ -64,9 +69,12 @@ class ExpensesViewModel(
     private val receiptStore: ReceiptImageStore,
     private val householdId: String,
     private val myUid: String,
-    private val savedState: SavedStateHandle
+    private val savedState: SavedStateHandle,
+    private val uploads: ReceiptUploadRepository
 ) : ViewModel() {
     private val retry = MutableStateFlow(0)
+    private val uploading = MutableStateFlow<Set<String>>(emptySet())
+    private val uploadErrors = MutableStateFlow<Map<String, String>>(emptyMap())
 
     private val load = retry.flatMapLatest {
         repository.observeExpenses(householdId)
@@ -78,7 +86,7 @@ class ExpensesViewModel(
             .catch { emit(ExpenseLoad.Failed(it.friendlyMessage())) }
     }
 
-    val uiState: StateFlow<ExpensesUiState> = combine(load, savedState.getStateFlow<String?>("expandedId", null)) { load, expanded ->
+    val uiState: StateFlow<ExpensesUiState> = combine(load, savedState.getStateFlow<String?>("expandedId", null), uploading, uploadErrors) { load, expanded, uploading, errors ->
         when (load) {
             ExpenseLoad.Loading -> ExpensesUiState(isLoading = true)
             is ExpenseLoad.Failed -> ExpensesUiState(isLoading = false, errorMessage = load.message)
@@ -87,7 +95,9 @@ class ExpensesViewModel(
                 expenses = load.expenses,
                 balances = ExpenseSplit.balancesFor(myUid, load.expenses),
                 receiptsOnDevice = load.receipts,
-                expandedId = expanded
+                expandedId = expanded,
+                uploadingReceipts = uploading,
+                uploadErrors = errors
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExpensesUiState())
@@ -99,6 +109,27 @@ class ExpensesViewModel(
 
     fun receiptFile(expenseId: String): File = receiptStore.savedFile(expenseId)
 
+    fun uploadReceipt(expenseId: String) {
+        if (expenseId in uploading.value) return
+        uploading.update { it + expenseId }
+        uploadErrors.update { it - expenseId }
+        viewModelScope.launch {
+            try {
+                uploads.upload(householdId, expenseId, receiptFile(expenseId))
+            } catch (_: TimeoutCancellationException) {
+                uploadErrors.update { it + (expenseId to "Upload timed out. Your photo is still on this phone. Reconnect and retry.") }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                uploadErrors.update { it + (expenseId to "Upload failed. Your photo is still on this phone. ${e.friendlyMessage()}") }
+            } finally {
+                uploading.update { it - expenseId }
+            }
+        }
+    }
+
+    suspend fun downloadReceipt(expenseId: String): ByteArray = uploads.download(householdId, expenseId)
+
     fun retry() {
         retry.value++
     }
@@ -107,7 +138,7 @@ class ExpensesViewModel(
         fun factory(householdId: String, uid: String) = viewModelFactory {
             initializer {
                 val c = container()
-                ExpensesViewModel(c.expenseRepository, c.receiptImageStore, householdId, uid, createSavedStateHandle())
+                ExpensesViewModel(c.expenseRepository, c.receiptImageStore, householdId, uid, createSavedStateHandle(), c.receiptUploadRepository)
             }
         }
     }
@@ -158,7 +189,9 @@ class AddExpenseViewModel(
     val expenseId: String = savedState["expenseId"] ?: repository.newExpenseId(householdId).also { savedState["expenseId"] = it }
 
     /** The captured photo lives in app-private storage so the preview survives recreation. */
-    val captureFile: File get() = receiptStore.pendingFile(expenseId)
+    val captureFile: File get() = receiptStore.pendingFile(expenseId).let {
+        if (it.exists()) it else receiptStore.savedFile(expenseId).takeIf { saved -> saved.exists() } ?: it
+    }
 
     private val _uiState = MutableStateFlow(
         AddExpenseUiState(
@@ -233,7 +266,7 @@ class AddExpenseViewModel(
     }
 
     fun retake() {
-        receiptStore.discardPending(expenseId)
+        receiptStore.discardUnsubmitted(expenseId)
         savedState["captured"] = false
         savedState["receiptAttached"] = false
         savedState.remove<String>("scanMessage")
@@ -284,28 +317,38 @@ class AddExpenseViewModel(
         }
         _uiState.update { it.copy(isSaving = true, errorMessage = null) }
         viewModelScope.launch {
-            if (!repository.alreadySaved(householdId, expenseId)) {
-                repository.addExpense(
-                    householdId = householdId,
-                    expenseId = expenseId,
-                    description = state.description,
-                    merchant = state.merchant,
-                    totalCents = total,
-                    paidBy = me.uid,
-                    paidByName = me.displayName,
-                    participantIds = state.selectedIds.toList(),
-                    hasReceipt = state.receiptAttached
-                )
+            try {
+                // Commit the local file before publishing the expense so its first list snapshot
+                // can find the photo (and offer Upload receipt).
+                if (state.receiptAttached) withContext(Dispatchers.IO) {
+                    check(receiptStore.commit(expenseId)) { "Couldn't save the receipt photo. Please retake it and try again." }
+                }
+                if (!repository.alreadySaved(householdId, expenseId)) {
+                    repository.addExpense(
+                        householdId = householdId,
+                        expenseId = expenseId,
+                        description = state.description,
+                        merchant = state.merchant,
+                        totalCents = total,
+                        paidBy = me.uid,
+                        paidByName = me.displayName,
+                        participantIds = state.selectedIds.toList(),
+                        hasReceipt = state.receiptAttached
+                    )
+                }
+                savedState["saved"] = true
+                _uiState.update { it.copy(isSaving = false, saved = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isSaving = false, errorMessage = e.friendlyMessage()) }
             }
-            if (state.receiptAttached) withContext(Dispatchers.IO) { receiptStore.commit(expenseId) }
-            savedState["saved"] = true
-            _uiState.update { it.copy(isSaving = false, saved = true) }
         }
     }
 
     override fun onCleared() {
         // Leaving the form without saving: don't leave an orphaned photo behind.
-        if (savedState.get<Boolean>("saved") != true) receiptStore.discardPending(expenseId)
+        if (savedState.get<Boolean>("saved") != true) receiptStore.discardUnsubmitted(expenseId)
     }
 
     companion object {

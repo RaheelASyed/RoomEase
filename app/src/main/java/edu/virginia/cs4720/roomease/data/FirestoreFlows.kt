@@ -8,6 +8,7 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
+import com.google.firebase.storage.StorageException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -37,6 +38,15 @@ fun DocumentReference.snapshots(): Flow<DocumentSnapshot> = callbackFlow {
 
 /** Human error messages, not exception.toString() (Lecture 11 "Login UX that doesn't fail the rubric"). */
 fun Throwable.friendlyMessage(): String = when (this) {
+    is StorageException -> when (errorCode) {
+        StorageException.ERROR_NOT_AUTHORIZED, StorageException.ERROR_NOT_AUTHENTICATED ->
+            "Sign in as a current household member to access this receipt."
+        StorageException.ERROR_BUCKET_NOT_FOUND, StorageException.ERROR_PROJECT_NOT_FOUND ->
+            "Receipt sharing isn't set up for this build yet."
+        StorageException.ERROR_OBJECT_NOT_FOUND -> "The shared receipt couldn't be found."
+        StorageException.ERROR_RETRY_LIMIT_EXCEEDED -> "The transfer timed out. Check your connection and retry."
+        else -> "Couldn't transfer the receipt. Please try again."
+    }
     is FirebaseFirestoreException -> when (code) {
         FirebaseFirestoreException.Code.PERMISSION_DENIED ->
             "You don't have permission to do that in this household."

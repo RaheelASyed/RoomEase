@@ -77,6 +77,14 @@ class LoginViewModel(
         }
     }
 
+    fun beginGoogleSignIn(): Boolean {
+        if (_uiState.value.isLoading) return false
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        return true
+    }
+
+    fun finishGooglePicker() = _uiState.update { it.copy(isLoading = false) }
+
     fun showError(message: String?) = _uiState.update { it.copy(isLoading = false, errorMessage = message) }
     fun setLoading(loading: Boolean) = _uiState.update { it.copy(isLoading = loading, errorMessage = null) }
 

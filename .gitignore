@@ -21,6 +21,9 @@ google-services.json
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+storage-debug.log
+node_modules/
+firestore-tests/test-results.log
 
 # Firebase CLI project alias (contains the project ID; repo is public)
 .firebaserc

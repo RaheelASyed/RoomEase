@@ -133,7 +133,7 @@ fun ReceiptPhoto(file: File, version: Int, modifier: Modifier = Modifier, conten
     Box(modifier, contentAlignment = Alignment.Center) {
         val image = bitmap
         if (image == null) CircularProgressIndicator()
-        else Image(image, contentDescription = "Receipt photo (stored only on this device)", contentScale = contentScale, modifier = Modifier.fillMaxSize())
+        else Image(image, contentDescription = "Receipt photo", contentScale = contentScale, modifier = Modifier.fillMaxSize())
     }
 }
 

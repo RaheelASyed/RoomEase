@@ -109,7 +109,9 @@ fun ExpensesRoute(session: SessionState.Ready, onNewExpense: () -> Unit, onOpenS
         onToggleExpanded = viewModel::toggleExpanded,
         onNewExpense = onNewExpense,
         onOpenSettings = onOpenSettings,
-        onRetry = viewModel::retry
+        onRetry = viewModel::retry,
+        onUploadReceipt = viewModel::uploadReceipt,
+        downloadReceipt = viewModel::downloadReceipt
     )
 }
 
@@ -124,7 +126,9 @@ fun ExpensesScreen(
     onToggleExpanded: (String) -> Unit,
     onNewExpense: () -> Unit,
     onOpenSettings: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onUploadReceipt: (String) -> Unit = {},
+    downloadReceipt: (suspend (String) -> ByteArray)? = null
 ) {
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -168,6 +172,11 @@ fun ExpensesScreen(
                                 receiptOnDevice = expense.id in state.receiptsOnDevice,
                                 receiptFile = receiptFile,
                                 nameOf = nameOf,
+                                uploading = expense.id in state.uploadingReceipts,
+                                uploadError = state.uploadErrors[expense.id],
+                                canUpload = expense.paidBy == myUid,
+                                onUpload = { onUploadReceipt(expense.id) },
+                                downloadReceipt = downloadReceipt,
                                 onClick = { onToggleExpanded(expense.id) }
                             )
                         }
@@ -247,6 +256,11 @@ private fun ExpenseRow(
     expanded: Boolean,
     receiptOnDevice: Boolean,
     receiptFile: (String) -> File,
+    uploading: Boolean,
+    uploadError: String?,
+    canUpload: Boolean,
+    onUpload: () -> Unit,
+    downloadReceipt: (suspend (String) -> ByteArray)?,
     nameOf: (String) -> String,
     onClick: () -> Unit
 ) {
@@ -297,7 +311,13 @@ private fun ExpenseRow(
                         file = receiptFile(expense.id), version = 0, contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxWidth().height(180.dp).clip(MaterialTheme.shapes.medium)
                     )
-                    DeviceOnlyNote()
+                    if (expense.receiptUploaded) {
+                        Text("Receipt shared with your household", style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        DeviceOnlyNote()
+                    }
+                } else if (expense.receiptUploaded && downloadReceipt != null) {
+                    SharedReceiptPhoto(expense.id, downloadReceipt)
                 } else if (expense.hasReceipt) {
                     Text(
                         "Receipt photo is on the phone that scanned it.",
@@ -305,6 +325,18 @@ private fun ExpenseRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                if (receiptOnDevice && !expense.receiptUploaded && canUpload) {
+                    // The payer-only action is also enforced by Storage and Firestore rules.
+                    OutlinedButton(onClick = onUpload, enabled = !uploading && !expense.pendingSync) {
+                        if (uploading) {
+                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Text(if (uploading) "Uploading receipt…" else if (uploadError != null) "Retry receipt upload" else "Upload receipt")
+                    }
+                    Text("Upload to let current household members view this receipt.", style = MaterialTheme.typography.bodySmall)
+                }
+                uploadError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         }
     }
@@ -317,7 +349,7 @@ private fun DeviceOnlyNote() {
         Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(6.dp))
         Text(
-            "Photo stays on this device. Only the merchant and total are shared with your household.",
+            "Photo is saved on this phone. After saving the expense, tap Upload receipt in the ledger to share it with your household.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -429,7 +461,7 @@ fun AddExpenseScreen(
                             Text("Scan receipt")
                         }
                         Text(
-                            "Optional. RoomEase reads the merchant and total on your phone; the photo stays on this device.",
+                            "Optional. Scan a receipt, review its details, then upload the saved photo from the ledger to share it with your household.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -561,7 +593,7 @@ fun ReceiptScanRoute(session: SessionState.Ready, viewModelStoreOwner: ViewModel
                 }
                 !granted -> PermissionExplainer(
                     title = "Camera access",
-                    reason = "RoomEase uses the camera only to photograph receipts. The photo is read and kept on this phone.",
+                    reason = "RoomEase uses the camera to photograph receipts and read the details. You can upload the saved photo to share it with your household.",
                     denied = denied,
                     onRequest = { launcher.launch(Manifest.permission.CAMERA) },
                     fallbackLabel = "Enter the expense by hand",

@@ -253,6 +253,22 @@ describe('expenses', () => {
     await assertFails(alice().doc(`households/${HID}/expenses/e1`).update({ totalCents: 1 }));
     await assertFails(bob().doc(`households/${HID}/expenses/e1`).delete());
   });
+  test('only the payer can publish receipt availability without changing money', async () => {
+    const path = `households/${HID}/expenses/receipt`;
+    await assertFails(alice().doc(path).set(expense({ receiptUploaded: true })));
+    await assertSucceeds(alice().doc(path).set(expense()));
+    await assertFails(bob().doc(path).update({ receiptUploaded: true }));
+    await assertFails(olivia().doc(path).update({ receiptUploaded: true }));
+    await assertFails(alice().doc(path).update({ receiptUploaded: 'yes' }));
+    await assertFails(alice().doc(path).update({ receiptUploaded: true, totalCents: 1 }));
+    await assertSucceeds(alice().doc(path).update({ receiptUploaded: true }));
+    await assertFails(alice().doc(path).update({ receiptUploaded: false }));
+  });
+  test('an expense without a receipt cannot publish one', async () => {
+    const ref = alice().doc(`households/${HID}/expenses/no-photo`);
+    await assertSucceeds(ref.set(expense({ hasReceipt: false })));
+    await assertFails(ref.update({ receiptUploaded: true }));
+  });
 });
 
 describe('messages', () => {

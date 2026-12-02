@@ -1,0 +1,25 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function member(hid) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/households/$(hid)/members/$(request.auth.uid));
+    }
+    function expense(hid, eid) {
+      return firestore.get(/databases/(default)/documents/households/$(hid)/expenses/$(eid)).data;
+    }
+    // No public download URLs. Only current household members may read a receipt.
+    match /households/{hid}/expenses/{eid}/receipt.jpg {
+      allow read: if member(hid) && expense(hid, eid).hasReceipt == true;
+      // Stable path makes retries replace the incomplete upload rather than create duplicates.
+      // Once published, receipt bytes are immutable. Deletion is intentionally denied.
+      allow create, update: if member(hid)
+        && expense(hid, eid).paidBy == request.auth.uid
+        && expense(hid, eid).hasReceipt == true
+        && expense(hid, eid).get('receiptUploaded', false) == false
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+    }
+  }
+}

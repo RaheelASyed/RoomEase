@@ -81,12 +81,20 @@ private fun LoginRoute(onCreateAccount: () -> Unit, viewModel: LoginViewModel = 
         onPasswordChange = viewModel::onPasswordChange,
         onSignIn = viewModel::signIn,
         onGoogleSignIn = {
-            viewModel.setLoading(true)
-            scope.launch {
-                when (val result = GoogleSignIn.requestIdToken(context)) {
-                    is GoogleSignInResult.Token -> viewModel.signInWithGoogle(result.idToken)
-                    GoogleSignInResult.Cancelled -> viewModel.setLoading(false)
-                    is GoogleSignInResult.Failed -> viewModel.showError(result.message)
+            if (viewModel.beginGoogleSignIn()) scope.launch {
+                var handedOff = false
+                try {
+                    when (val result = GoogleSignIn.requestIdToken(context)) {
+                        is GoogleSignInResult.Token -> {
+                            handedOff = true
+                            viewModel.signInWithGoogle(result.idToken)
+                        }
+                        GoogleSignInResult.Cancelled -> Unit
+                        is GoogleSignInResult.Failed -> viewModel.showError(result.message)
+                    }
+                } finally {
+                    // Rotation/disposal cancels this UI coroutine: don't leave Login stuck busy.
+                    if (!handedOff) viewModel.finishGooglePicker()
                 }
             }
         },

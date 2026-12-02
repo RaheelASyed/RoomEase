@@ -9,8 +9,9 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.CancellationException
 
 sealed interface GoogleSignInResult {
     data class Token(val idToken: String) : GoogleSignInResult
@@ -41,10 +42,8 @@ object GoogleSignIn {
             ?: return GoogleSignInResult.Failed(
                 "Google sign-in isn't set up for this build yet. Enable the Google provider in Firebase and re-download google-services.json."
             )
-        val option = GetGoogleIdOption.Builder()
-            .setServerClientId(clientId)
-            .setFilterByAuthorizedAccounts(false)
-            .build()
+        // Explicit button flow, including accounts that have never signed in to RoomEase.
+        val option = GetSignInWithGoogleOption.Builder(clientId).build()
         val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
         return try {
             val credential = CredentialManager.create(activityContext).getCredential(activityContext, request).credential
@@ -57,8 +56,10 @@ object GoogleSignIn {
             GoogleSignInResult.Cancelled
         } catch (_: NoCredentialException) {
             GoogleSignInResult.Failed("No Google account found on this device. Add one in Settings, or use email.")
-        } catch (e: GetCredentialException) {
-            GoogleSignInResult.Failed("Google sign-in failed. ${e.message ?: "Please try again."}")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: GetCredentialException) {
+            GoogleSignInResult.Failed("Google sign-in couldn't finish. Check your connection and try again. If it keeps failing, check this build's Firebase Google provider, web client ID, and signing fingerprint setup.")
         } catch (e: Exception) {
             GoogleSignInResult.Failed("Google sign-in failed. Please try again.")
         }

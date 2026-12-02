@@ -20,11 +20,14 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Point debug builds at the local Firebase Emulator Suite with: -Proomease.useEmulator=true
-        val useEmulator = (project.findProperty("roomease.useEmulator") as String?) == "true"
-        buildConfigField("boolean", "USE_FIREBASE_EMULATOR", useEmulator.toString())
+        buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "false")
     }
 
     buildTypes {
+        debug {
+            val useEmulator = providers.gradleProperty("roomease.useEmulator").orNull == "true"
+            buildConfigField("boolean", "USE_FIREBASE_EMULATOR", useEmulator.toString())
+        }
         release {
             optimization {
                 enable = false
@@ -38,6 +41,17 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+// A public demo config is selected only by an explicit debug-emulator build.
+// Live builds still require the real app/google-services.json; no production fallback.
+if (providers.gradleProperty("roomease.useEmulator").orNull == "true") {
+    val demoConfig = rootProject.file("config/emulator/firebase-demo.json")
+    androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) {
+        tasks.named<com.google.gms.googleservices.GoogleServicesTask>("processDebugGoogleServices") {
+            googleServicesJsonFiles.set(listOf(demoConfig))
+        }
     }
 }
 
@@ -55,6 +69,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.firebase.storage)
     // .await() on Firebase Tasks inside coroutines (Lecture 11)
     implementation(libs.kotlinx.coroutines.play.services)
 

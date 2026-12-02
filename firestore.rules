@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// RoomEase Firestore security rules (Spark plan: no Cloud Functions, no Cloud Storage).
+// RoomEase Firestore security rules (no Cloud Functions; optional receipt bytes use Storage).
 // Everything is denied unless a rule below allows it. There is no catch-all match.
 // Rules are not filters: the app always queries inside households/{hid}/..., which these rules check.
 service cloud.firestore {
@@ -242,7 +242,7 @@ service cloud.firestore {
         allow read: if isMember(hid);
 
         allow create: if isMember(hid)
-          && data().keys().hasOnly(['description', 'merchant', 'totalCents', 'paidBy', 'paidByName', 'participantIds', 'hasReceipt', 'createdAt'])
+          && data().keys().hasOnly(['description', 'merchant', 'totalCents', 'paidBy', 'paidByName', 'participantIds', 'hasReceipt', 'createdAt', 'receiptUploaded'])
           && data().keys().hasAll(['description', 'merchant', 'totalCents', 'paidBy', 'paidByName', 'participantIds', 'hasReceipt', 'createdAt'])
           && data().paidBy == me()
           && str(data().description, 1, 80)
@@ -257,9 +257,16 @@ service cloud.firestore {
           && data().participantIds.toSet().size() == data().participantIds.size()
           && participantsAreMembers(hid, data().participantIds)
           && data().hasReceipt is bool
+          && data().get('receiptUploaded', false) == false
           && data().createdAt == request.time;
 
-        allow update: if false; // the ledger is append-only
+        // Financial fields stay immutable; only the payer can publish receipt availability.
+        allow update: if isMember(hid)
+          && resource.data.paidBy == me()
+          && resource.data.hasReceipt == true
+          && resource.data.get('receiptUploaded', false) == false
+          && changedKeys().hasOnly(['receiptUploaded'])
+          && data().receiptUploaded == true;
         allow delete: if isMember(hid) && me() == resource.data.paidBy;
       }
 
