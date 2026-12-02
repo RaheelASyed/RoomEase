@@ -1,6 +1,40 @@
 # RoomEase
 
-RoomEase is a native Android app (Kotlin, Jetpack Compose, Material 3) that helps roommates share chores, split expenses (with on-device receipt scanning), and message each other. It is my CS 4720 final project.
+RoomEase is a native Android app (Kotlin, Jetpack Compose, Material 3) that helps roommates share chores, split expenses (with on-device receipt scanning), and message each other. It is a pair project for CS 4720, Fall 2026.
+
+## Install the app (professor / evaluator)
+
+The APK is **distributed privately** through the course submission or a restricted file-sharing link supplied directly to the professor. It is not published as a public GitHub Release, and the public project webpage does not contain an APK download link.
+
+1. Download the supplied `RoomEase-v1.0.0.apk` on an **Android 8.0+** phone or tablet.
+2. Open the APK and, if prompted, allow installation from the browser or file manager used to download it.
+3. Open **RoomEase** with an internet connection. Create an email/password account or choose **Continue with Google**. Google sign-in requires compatible Google Play services.
+4. Choose **Create household** to explore independently. To test shared chores/chat, create a second account on another device and join with the invite code; the first account approves the request in Settings. Joining an existing team household requires its owner's approval.
+
+The supplied APK includes the live Firebase configuration. **No Android Studio, local Firebase emulators, USB connection, developer credentials, or `google-services.json` download is needed to run it.** It is a debug-signed class-project build, not a Play Store release.
+
+If an earlier RoomEase build uses a different teammate's signing key, Android may refuse to update it. Uninstall the earlier build before installing this APK. Uninstalling removes local drafts, settings, and receipt photos that were never uploaded; synced household data remains in Firebase.
+
+### Submission links and team
+
+- [Pitch slides](https://docs.google.com/presentation/d/1qo03UOovuM3Z9-Uvk242wLxh_rWuSTiIngM0jX1CJ8Q/edit?usp=sharing)
+- Public webpage source: [docs/index.html](docs/index.html). The repository owner must enable **Settings → Pages → Deploy from a branch → main → /docs**. The expected address is `https://raheelasyed.github.io/RoomEase/`; it is not live until Pages is enabled and deployment succeeds.
+- Team: **Alif Khokhar and Raheel Syed**. Individual contribution descriptions will be added by the team before final submission.
+- Final screenshots: **pending capture from the actual app**. No mockup is presented as a real screenshot.
+
+### Current verification status
+
+| Check | Status |
+|---|---|
+| Live-config debug APK, valid signature, emulator mode off | Verified |
+| Kotlin unit tests | 31 passed |
+| Firestore, Storage, and upload-abuse security tests | 60 passed |
+| Android lint | 0 errors; 6 dependency update warnings |
+| Deployed Firebase Auth / Firestore / Storage configuration and rules | Configured; deployed rules compared with tested files |
+| Live unauthenticated receipt upload | Denied (HTTP 403) |
+| Full acceptance test on an Android phone or Google Play emulator | **Still pending**: Google account picker, camera/OCR/upload/view, microphone dictation, settings persistence, and interruption recovery |
+
+Publishing or distributing the APK does not establish that the pending device checks passed. Use [the manual test plan](docs/MANUAL_TEST_PLAN.md) before the final demonstration.
 
 **Stack:** Kotlin · Jetpack Compose + Material 3 · Navigation Compose (single Activity) · ViewModel + StateFlow + SavedStateHandle · Firebase Auth (email/password + Google through Credential Manager) · Cloud Firestore · Preferences DataStore · CameraX · ML Kit on-device text recognition · Android SpeechRecognizer.
 
@@ -179,9 +213,9 @@ Guessing a household ID, or even knowing the code, never grants membership.
 | Camera (CameraX receipt scan) | 25 | Implemented |
 | Messaging (Firestore household chat) | 25 | Implemented |
 | DataStore settings (3 settings) | 15 | Implemented |
-| Google sign-in | 10 | Implemented; needs SHA-1 + Google provider in the console |
+| Google sign-in | 10 | Implemented and Firebase provider/signing fingerprints configured; device test pending |
 | **Baseline total** | **75** | |
-| Receipt file upload | TBD | Implemented; confirm instructor XP category/value; excluded from the baseline until approved. |
+| Receipt file upload | 20 if eligible | Implemented. The requirements say to ignore this selection if Storage requires a paid plan; do not count it without instructor clarification. |
 | Speech-to-Text (dictation for the microphone category) | 25 | **Conditional: pending instructor approval.** Not counted until approved. |
 
 ---
@@ -223,7 +257,7 @@ Use two phones or emulators, or sign out and back in on one.
 
 ## 7. Commands and checks actually run (Nov 18, 2026)
 
-These are historical checks. Current receipt-upload validation (31 unit tests, 47 security tests, successful debug build, and lint with no errors) is recorded in [the upload and Google setup guide](docs/UPLOAD_AND_GOOGLE_SETUP.md#validation-performed-for-this-change). Device checks and real Google sign-in remain pending.
+These are historical checks. Current validation is **31 unit tests, 60 security tests, a successful live-config debug build, and lint with no errors**. See [upload safety](docs/UPLOAD_SAFETY.md) and the current status table above. Device checks and real Google sign-in interaction remain pending.
 
 | Command | Result |
 |---|---|
@@ -243,9 +277,7 @@ These are historical checks. Current receipt-upload validation (31 unit tests, 4
 - ⚠️ The Android emulator process exited as soon as dictation began recording. That points to the emulator's host-microphone bridge, but it isn't confirmed. Restarting the emulator from the terminal then hung on boot, so the checks below were **not** run on a device.
 
 ## 8. Still pending for the demo
-- **Firebase console (you):**
-  - Enable the Google provider, add the SHA-1, re-download `google-services.json`.
-  - Publish `firestore.rules`. The live project is still in default production mode, so nothing works on it until this is done.
+- **Completed backend setup:** email/password and Google providers enabled; signing fingerprints registered; live Android configuration downloaded locally; Firestore and Storage rules deployed; protected Storage bucket and receipt quotas initialized. The project owner enabled Blaze. A project-only USD $1/month budget alert is configured; it is not a spending cap.
 - **Not yet verified on a device:**
   - Receipt scan → OCR → save expense, and the ledger display
   - Settings changes and their persistence across relaunch
@@ -255,7 +287,12 @@ These are historical checks. Current receipt-upload validation (31 unit tests, 4
 
   Run the demo checklist above. A **physical phone** is best for the camera and microphone. The emulator's virtual camera scene won't produce readable receipt text.
 - **Instructor:** approval for Speech-to-Text as the microphone XP category.
+- **Submission packaging:** privately deliver the APK; enable the public GitHub Pages site; add real screenshots and individual contributions; confirm the pitch slides are viewable by the professor.
 
 ---
 
-*AI disclosure (L14): this app's code, rules and tests were written with the help of Claude (Anthropic's AI assistant), following the CS 4720 lecture slides and my Figma mockups. I reviewed and tested the result and can explain each screen and rule.*
+## AI usage disclosure
+
+Claude (Anthropic) assisted with the initial Android implementation, Firebase rules, tests, and documentation. OpenAI Codex / ChatGPT assisted with repository review, receipt uploads, Google sign-in integration, upload-abuse protections, tests, Firebase configuration/deployment, documentation, and submission/webpage preparation. AI assistance was used to generate and revise code and explain implementation choices.
+
+Automated checks and remaining manual checks are reported separately above. The submitting team is responsible for reviewing the generated work, accurately recording its own contributions, and understanding and explaining the code and design decisions during the demonstration.
