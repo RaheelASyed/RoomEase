@@ -197,15 +197,17 @@ h1 .accent { color: var(--green); }
 
 /* The Team */
 .people { display: flex; flex-wrap: wrap; gap: 32px 72px; margin-top: 56px; }
-.person { display: flex; align-items: center; gap: 16px; }
+.person { display: flex; align-items: flex-start; gap: 16px; flex: 1 1 280px; }
 .avatar {
-  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
   font-size: 1.25rem; font-weight: 500; letter-spacing: 0.02em;
   background: var(--blue-soft); color: var(--blue);
 }
 .avatar.green { background: var(--green-soft); color: var(--green-pressed); }
 .person h3 { font-size: 1.3125rem; font-weight: 700; letter-spacing: -0.01em; }
 .person p { color: var(--text-2); }
+.contributions { margin-top: 16px; padding-left: 1.2rem; list-style: disc; color: var(--text-2); font-size: 1rem; }
+.contributions li + li { margin-top: 6px; }
 .aside { margin-top: 40px; font-size: 0.9375rem; color: var(--text-2); max-width: 40em; }
 
 /* Status — inset grouped lists */

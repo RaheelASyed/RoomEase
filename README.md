@@ -19,8 +19,13 @@ If an earlier RoomEase build uses a different teammate's signing key, Android ma
 
 - [Pitch slides](https://docs.google.com/presentation/d/1qo03UOovuM3Z9-Uvk242wLxh_rWuSTiIngM0jX1CJ8Q/edit?usp=sharing)
 - Public webpage source: [docs/index.html](docs/index.html). The repository owner must enable **Settings → Pages → Deploy from a branch → main → /docs**. The expected address is `https://raheelasyed.github.io/RoomEase/`; it is not live until Pages is enabled and deployment succeeds.
-- Team: **Alif Khokhar and Raheel Syed**. Individual contribution descriptions will be added by the team before final submission.
+- Team: **Alif Khokhar and Raheel Syed**. Contributions are listed below and on the project webpage.
 - Final screenshots: **pending capture from the actual app**. No mockup is presented as a real screenshot.
+
+| Team member | Contributions |
+|---|---|
+| Ali (Alif Khokhar) | Expenses Functionality; Receipt & Bill Scanning; In-App Messaging; User Settings; Firebase & Security; Testing & Integration |
+| Raheel Syed | Authentication & Accounts; Create & Join Households; Chores Functionality; Home Dashboard; UI, Navigation, & Polish; Testing & Integration |
 
 ### Current verification status
 
@@ -287,7 +292,7 @@ These are historical checks. Current validation is **31 unit tests, 60 security 
 
   Run the demo checklist above. A **physical phone** is best for the camera and microphone. The emulator's virtual camera scene won't produce readable receipt text.
 - **Instructor:** approval for Speech-to-Text as the microphone XP category.
-- **Submission packaging:** privately deliver the APK; enable the public GitHub Pages site; add real screenshots and individual contributions; confirm the pitch slides are viewable by the professor.
+- **Submission packaging:** privately deliver the APK; add real screenshots; confirm the pitch slides are viewable by the professor. The public GitHub Pages site is enabled, and individual contributions are documented.
 
 ---
 
