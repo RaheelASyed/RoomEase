@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- RoomEase tile: the app's green with the Material Symbols "home" glyph (filled) -->
+  <rect width="32" height="32" rx="8" fill="#1E7D5A"/>
+  <path fill="#FFFFFF" transform="translate(4.5 4.5) scale(0.023958)" d="M160 840V360l320-240 320 240v480H560V560H400v280H160Z"/>
+</svg>

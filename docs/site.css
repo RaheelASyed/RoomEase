@@ -33,7 +33,7 @@
 html { scroll-behavior: smooth; scroll-padding-top: 64px; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--canvas);
+  background: var(--surface);
   color: var(--text);
   font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 1.0625rem;      /* 17px body */
@@ -73,7 +73,7 @@ a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
 /* ---------- Top bar: translucent material, content scrolls beneath ---------- */
 .top-bar {
   position: sticky; top: 0; z-index: 10;
-  background: rgb(244 245 247 / 0.72);
+  background: rgb(255 255 255 / 0.72);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
@@ -113,6 +113,8 @@ a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
 .more::after { content: "›"; font-size: 1.25em; line-height: 1; margin-left: 4px; }
 
 /* ---------- Hero ---------- */
+/* Backgrounds alternate down the page: white hero, then gray, white, gray… */
+.hero { background: var(--surface); }
 .hero .wrap {
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: clamp(40px, 7vw, 88px); align-items: center;
@@ -158,7 +160,7 @@ h1 .accent { color: var(--green); }
 .panel-foot { margin: 0 24px; padding: 16px 0 14px; border-top: 1px solid var(--line); font-size: 0.875rem; color: var(--text-2); }
 
 /* ---------- Sections ---------- */
-.section { padding: clamp(72px, 11vw, 128px) 0; }
+.section { padding: clamp(72px, 11vw, 128px) 0; background: var(--canvas); }
 .section.alt { background: var(--surface); }
 .section h2 {
   font-size: clamp(2.25rem, 4.6vw, 3.25rem);   /* 36 → 52 */
@@ -182,6 +184,45 @@ h1 .accent { color: var(--green); }
 .feature .c-gray { color: var(--text-2); }
 .feature p { margin-top: 8px; font-size: 1.3125rem; line-height: 1.43; color: var(--text-2); letter-spacing: 0; }
 .feature p strong { color: var(--text); font-weight: 500; }
+
+/* Screenshots — the real screens, a gallery with two-tone captions.
+   Four across on wide screens; a swipeable row (scroll-snap) on narrower ones. */
+.shots {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 56px clamp(20px, 3vw, 36px); margin-top: 64px;
+}
+.shots:focus-visible { outline-offset: 8px; border-radius: 12px; }
+.shot img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1080 / 2400;
+  border-radius: clamp(10px, 1.1vw, 14px);   /* small enough to keep the status bar's clock and battery intact */
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgb(16 20 24 / 0.07),
+    0 2px 4px rgb(16 20 24 / 0.04),
+    0 20px 40px -16px rgb(16 20 24 / 0.18);
+}
+.shot figcaption { margin-top: 20px; font-size: 0.9375rem; line-height: 1.45; color: var(--text-2); letter-spacing: 0.005em; }
+.shot figcaption strong { color: var(--text); font-weight: 500; }
+
+/* Dark theme screens: hidden until asked for (a native <details>, so no script) */
+.dark-shots { margin-top: 64px; }
+.toggle {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px 0 16px;
+  border-radius: 999px; background: var(--canvas); color: var(--text);
+  font-size: 1rem; font-weight: 500; letter-spacing: 0;
+  cursor: pointer; list-style: none; user-select: none;
+  transition: background-color 150ms ease, transform 100ms ease-out;
+}
+.toggle::-webkit-details-marker { display: none; }
+.toggle:hover { background: var(--line); }
+.toggle:active { transform: scale(0.97); }
+.toggle .icon { font-size: 20px; }
+.toggle .hide, .dark-shots[open] .toggle .show { display: none; }
+.dark-shots[open] .toggle .hide { display: inline; }
+.dark-note { margin-top: 20px; font-size: 0.9375rem; color: var(--text-2); }
+.dark-shots .shots { margin-top: 40px; }
+.dark-shots[open] > :not(summary) { animation: reveal 280ms ease-out; }
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); } }
 
 /* Journal — a dated list */
 .journal { margin-top: 64px; }
@@ -227,7 +268,7 @@ h1 .accent { color: var(--green); }
 .fineprint { margin-top: 48px; display: grid; gap: 12px; max-width: 44em; font-size: 0.875rem; line-height: 1.5; color: var(--text-2); letter-spacing: 0.01em; }
 
 /* Footer */
-footer { padding: 24px 0 40px; font-size: 0.8125rem; color: var(--text-2); letter-spacing: 0.01em; }
+footer { background: var(--canvas); padding: 24px 0 40px; font-size: 0.8125rem; color: var(--text-2); letter-spacing: 0.01em; }
 footer .rule { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; border-top: 1px solid var(--line); padding-top: 16px; }
 footer a { min-height: 44px; display: inline-flex; align-items: center; }
 
@@ -235,6 +276,15 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 @media (max-width: 860px) {
   .hero .wrap { grid-template-columns: 1fr; }
   .panel { max-width: 520px; }
+  .shots {
+    display: flex; gap: 24px; margin-top: 48px;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+    margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 32px;
+    scrollbar-width: none;
+  }
+  .shots::-webkit-scrollbar { display: none; }
+  .shots > li { flex: 0 0 clamp(200px, 58vw, 260px); scroll-snap-align: start; }
 }
 @media (max-width: 700px) {
   .features, .lists { grid-template-columns: 1fr; }
@@ -242,7 +292,17 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
   .entry { grid-template-columns: 1fr; padding: 24px 0; }
 }
 @media (max-width: 520px) {
-  .top-bar nav a { padding: 0 8px; font-size: 0.8125rem; }
+  /* Five links don't fit beside the tile on a phone: one swipeable row with a soft edge, like Apple's chapter nav */
+  .top-bar .wrap { gap: 8px; }
+  .top-bar nav {
+    flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  .top-bar nav::-webkit-scrollbar { display: none; }
+  .top-bar nav ul { gap: 0; }
+  .top-bar nav a { padding: 0 9px; font-size: 0.8125rem; white-space: nowrap; }
+  .top-bar nav li:last-child a { padding-right: 28px; }
   .wordmark .name { display: none; }
   .panel li { grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding-right: 20px; }
   .panel ul { margin-left: 20px; }
@@ -256,8 +316,10 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .button, .top-bar nav a { transition: none; }
-  .button:active { transform: none; }
+  .button:active, .toggle:active { transform: none; }
+  .toggle { transition: none; }
+  .dark-shots[open] > :not(summary) { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .top-bar { background: var(--canvas); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .top-bar { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }

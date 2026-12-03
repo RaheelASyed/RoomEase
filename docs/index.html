@@ -4,14 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#F4F5F7">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="description" content="RoomEase: a native Android app for sharing household chores, expenses, receipts and conversations. CS 4720, Fall 2026.">
-  <title>RoomEase — A Little Less Housework.</title>
+  <title>RoomEase · Project Page</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Roboto and Material Symbols: the typeface and icon family the Android app uses. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=chat,check_circle,checklist,home,receipt_long,schedule,settings&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=chat,check_circle,checklist,dark_mode,home,receipt_long,schedule,settings&display=block">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -26,6 +29,7 @@
       <nav aria-label="Main navigation">
         <ul>
           <li><a href="#the-app">The App</a></li>
+          <li><a href="#screenshots">Screenshots</a></li>
           <li><a href="#journal">Journal</a></li>
           <li><a href="#the-team">The Team</a></li>
           <li><a href="#status">Status</a></li>
@@ -72,7 +76,7 @@
       </div>
     </section>
 
-    <section class="section alt" id="the-app" aria-labelledby="the-app-title">
+    <section class="section" id="the-app" aria-labelledby="the-app-title">
       <div class="wrap">
         <h2 id="the-app-title">The App</h2>
         <p class="lead"><strong>Roommates share a home. Now they can share the coordination.</strong> Four screens cover the everyday work, a shared Firebase backend keeps everyone connected, and membership rules keep each household's data private.</p>
@@ -98,6 +102,89 @@
             <p><strong>Make it feel like yours.</strong> Pick a system, light, or dark theme, a default chore view, and a default expense split. All three are saved on the device with DataStore.</p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="screenshots" aria-labelledby="screenshots-title">
+      <div class="wrap">
+        <h2 id="screenshots-title">Screenshots</h2>
+        <p class="lead"><strong>The real app, screen by screen.</strong> From signing in to settling up, captured from RoomEase running on Android.</p>
+        <ul class="shots" role="list" tabindex="0" aria-label="App screenshots">
+          <li>
+            <figure class="shot">
+              <img src="assets/screenshots/01-sign-in.png" width="1080" height="2400" loading="lazy" decoding="async" alt="Sign-in screen with email and password fields, a Sign in button, and Continue with Google.">
+              <figcaption><strong>Sign in.</strong> Use email and password, or continue with Google.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="shot">
+              <img src="assets/screenshots/02-join-household.png" width="1080" height="2400" loading="lazy" decoding="async" alt="Household setup screen showing a join request to JPA Home waiting for the owner's approval.">
+              <figcaption><strong>Join a household.</strong> Enter a roommate's invite code, and the owner approves each request.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="shot">
+              <img src="assets/screenshots/03-chores.png" width="1080" height="2400" loading="lazy" decoding="async" alt="Chores screen showing 1 of 2 chores done this week, a chore due tomorrow, upcoming repeating chores, and a completed chore.">
+              <figcaption><strong>See the week at a glance.</strong> Progress, what's due, what's coming up, and what's done.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="shot">
+              <img src="assets/screenshots/04-new-chore.png" width="1080" height="2400" loading="lazy" decoding="async" alt="New chore form with a due date, repeat options, a rotate-between-roommates switch, and who to assign it to first.">
+              <figcaption><strong>Set it once.</strong> Pick a due date, how often it repeats, and whether it rotates.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="shot">
+              <img src="assets/screenshots/05-expenses.png" width="1080" height="2400" loading="lazy" decoding="async" alt="Expenses screen showing $0.00 owed and $20.00 owed to you, balances per roommate, and the household ledger.">
+              <figcaption><strong>Know where you stand.</strong> What you owe, what you're owed, and every shared expense.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="shot">
+              <img src="assets/screenshots/06-new-expense.png" width="1080" height="2400" loading="lazy" decoding="async" alt="New expense form with a Scan receipt button, a $40 total, and the cost split evenly between two roommates.">
+              <figcaption><strong>Split it fairly.</strong> Scan a receipt or type it in, then choose who's sharing.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="shot">
+              <img src="assets/screenshots/07-chat.png" width="1080" height="2400" loading="lazy" decoding="async" alt="Household chat with two messages, a message field, and a microphone button for dictation.">
+              <figcaption><strong>Talk it over.</strong> Household messages, with dictation from the microphone.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="shot">
+              <img src="assets/screenshots/08-settings.png" width="1080" height="2400" loading="lazy" decoding="async" alt="Settings screen listing three household members and preferences for theme, default chore view, and default expense split.">
+              <figcaption><strong>Make it yours.</strong> Manage members, then choose a theme, chore view, and split.</figcaption>
+            </figure>
+          </li>
+        </ul>
+        <details class="dark-shots">
+          <summary class="toggle"><span class="icon" aria-hidden="true">dark_mode</span><span class="show">View Dark Mode</span><span class="hide">Hide Dark Mode</span></summary>
+          <p class="dark-note">The whole app follows your phone's theme, or you can choose Dark in Settings.</p>
+          <ul class="shots" role="list" tabindex="0" aria-label="App screenshots in dark theme">
+            <li>
+              <figure class="shot">
+                <img src="assets/screenshots/09-chores-dark.png" width="1080" height="2400" loading="lazy" decoding="async" alt="Chores screen in dark theme, showing the weekly progress card, upcoming repeating chores, and a completed chore.">
+              </figure>
+            </li>
+            <li>
+              <figure class="shot">
+                <img src="assets/screenshots/10-expenses-dark.png" width="1080" height="2400" loading="lazy" decoding="async" alt="Expenses screen in dark theme, showing balances per roommate and the household ledger.">
+              </figure>
+            </li>
+            <li>
+              <figure class="shot">
+                <img src="assets/screenshots/11-chat-dark.png" width="1080" height="2400" loading="lazy" decoding="async" alt="Household chat in dark theme, with two messages and the dictation microphone.">
+              </figure>
+            </li>
+            <li>
+              <figure class="shot">
+                <img src="assets/screenshots/12-settings-dark.png" width="1080" height="2400" loading="lazy" decoding="async" alt="Settings screen in dark theme, showing the household invite code, join requests, and three members.">
+              </figure>
+            </li>
+          </ul>
+        </details>
       </div>
     </section>
 
@@ -212,7 +299,7 @@
           </div>
         </div>
         <div class="fineprint">
-          <p>The team confirmed completion of the device checks on December 3, 2026. The APK has been delivered privately, and pitch-slide access has been checked. Raheel is adding screenshots of the real app. The feature panel at the top of this page is an illustration, not an app screenshot.</p>
+          <p>The team confirmed completion of the device checks on December 3, 2026. The APK has been delivered privately, and pitch-slide access has been checked. The feature panel at the top of this page is an illustration; the Screenshots section shows the real app.</p>
           <p>AI assistance: Claude assisted initial development. OpenAI Codex / ChatGPT assisted later implementation, security, testing, deployment and documentation. The submitting team is responsible for understanding and explaining the work. See the repository README for the full disclosure.</p>
         </div>
       </div>
@@ -227,5 +314,34 @@
       </div>
     </div>
   </footer>
+  <script>
+    // <details> closes instantly, so play the reveal in reverse first, then close it.
+    document.querySelectorAll(".dark-shots").forEach(function (details) {
+      var summary = details.querySelector("summary");
+      var closing = false;
+      summary.addEventListener("click", function (event) {
+        if (!details.open) return;
+        event.preventDefault();
+        if (closing) return;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches || !Element.prototype.animate) {
+          details.open = false;
+          return;
+        }
+        closing = true;
+        var parts = Array.prototype.filter.call(details.children, function (el) { return el !== summary; });
+        var animations = parts.map(function (el) {
+          return el.animate(
+            [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(8px)" }],
+            { duration: 200, easing: "ease-in", fill: "forwards" }
+          );
+        });
+        Promise.all(animations.map(function (a) { return a.finished; })).then(function () {
+          details.open = false;
+          animations.forEach(function (a) { a.cancel(); });
+          closing = false;
+        });
+      });
+    });
+  </script>
 </body>
 </html>
