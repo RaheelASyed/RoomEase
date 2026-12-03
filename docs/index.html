@@ -3,65 +3,210 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F4F5F7">
   <meta name="description" content="RoomEase: a native Android app for sharing household chores, expenses, receipts and conversations. CS 4720, Fall 2026.">
-  <title>RoomEase — A little less housework.</title>
+  <title>RoomEase — A Little Less Housework.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Roboto and Material Symbols: the typeface and icon family the Android app uses. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=chat,check_circle,checklist,home,receipt_long,schedule,settings&display=block">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <a class="wordmark" href="#"><span class="brand-mark" aria-hidden="true">R</span>RoomEase</a>
-    <nav aria-label="Main navigation"><a href="#app">The app</a><a href="#journal">Journal</a><a href="#team">Team</a><a href="#status">Status</a></nav>
+
+  <header class="top-bar">
+    <div class="wrap">
+      <a class="wordmark" href="#main" aria-label="RoomEase, back to top">
+        <span class="tile" aria-hidden="true"><span class="icon filled">home</span></span>
+        <span class="name" aria-hidden="true"><span class="room">Room</span><span class="ease">Ease</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <ul>
+          <li><a href="#the-app">The App</a></li>
+          <li><a href="#journal">Journal</a></li>
+          <li><a href="#the-team">The Team</a></li>
+          <li><a href="#status">Status</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
+
   <main id="main">
-    <section class="hero">
-      <div>
-        <p class="eyebrow">CS 4720 · Fall 2026 · Native Android</p>
-        <h1>A little less housework.<br><em>A little more harmony.</em></h1>
-        <p class="lead">One shared place for the chores, bills, receipts, and conversations that keep a household running.</p>
-        <div class="actions"><a class="button primary" href="https://docs.google.com/presentation/d/1qo03UOovuM3Z9-Uvk242wLxh_rWuSTiIngM0jX1CJ8Q/edit?usp=sharing">View pitch slides</a><a class="button secondary" href="https://github.com/RaheelASyed/RoomEase">Explore the code</a></div>
-        <p class="small">The Android APK is shared privately with the instructor. No public app download is provided here.</p>
-      </div>
-      <div class="household-board" aria-label="Illustration of RoomEase's four main features; not an app screenshot">
-        <div class="board-top"><span class="mini-mark">R</span><strong>Less to keep track of.</strong></div>
-        <div class="board-row"><span class="feature-icon green" aria-hidden="true">✓</span><div><strong>Share the chores</strong><p>Assign, schedule, and see what's done.</p></div></div>
-        <div class="board-row"><span class="feature-icon blue" aria-hidden="true">$</span><div><strong>Split the expenses</strong><p>Keep every cent accounted for.</p></div></div>
-        <div class="board-row"><span class="feature-icon coral" aria-hidden="true">≡</span><div><strong>Keep the conversation going</strong><p>Live messages and editable dictation.</p></div></div>
-        <div class="board-footer">A shared home, with fewer loose ends.</div>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div>
+          <p class="product">RoomEase for Android</p>
+          <h1 id="hero-title">A Little Less Housework. <span class="accent">A Little More Harmony.</span></h1>
+          <p class="lead">One shared place for the chores, bills, receipts, and conversations that keep a household running.</p>
+          <div class="cta">
+            <a class="button" href="https://docs.google.com/presentation/d/1qo03UOovuM3Z9-Uvk242wLxh_rWuSTiIngM0jX1CJ8Q/edit?usp=sharing">View the pitch slides</a>
+            <a class="more" href="https://github.com/RaheelASyed/RoomEase">Explore the code</a>
+          </div>
+          <p class="note">A CS 4720 project, Fall 2026. The Android APK is shared privately with the instructor, so there's no public download here.</p>
+        </div>
+
+        <aside class="panel" aria-labelledby="panel-title">
+          <div class="panel-head">
+            <span class="tile" aria-hidden="true"><span class="icon filled">home</span></span>
+            <h2 id="panel-title">Less to Keep Track Of.</h2>
+          </div>
+          <ul>
+            <li>
+              <span class="feature-tile t-green" aria-hidden="true"><span class="icon">checklist</span></span>
+              <div><h3>Share the Chores</h3><p>Assign, schedule, and see what's done.</p></div>
+            </li>
+            <li>
+              <span class="feature-tile t-blue" aria-hidden="true"><span class="icon">receipt_long</span></span>
+              <div><h3>Split the Expenses</h3><p>Keep every cent accounted for.</p></div>
+            </li>
+            <li>
+              <span class="feature-tile t-amber" aria-hidden="true"><span class="icon">chat</span></span>
+              <div><h3>Keep the Conversation Going</h3><p>Live messages and editable dictation.</p></div>
+            </li>
+          </ul>
+          <p class="panel-foot">A shared home, with fewer loose ends.</p>
+        </aside>
       </div>
     </section>
-    <section class="section" id="app">
-      <p class="eyebrow">The idea</p><h2>Roommates share a home.<br>Now they can share the coordination.</h2>
-      <p class="section-intro">RoomEase brings everyday household work into four distinct, interactive screens. A shared Firebase backend keeps members connected, while membership rules keep household data private.</p>
-      <div class="features">
-        <article><span class="label">Chores</span><h3>Know whose turn it is.</h3><p>Create and assign chores with due dates. Complete a chore and roommates see the update live. Repeating schedules and optional rotation keep recurring tasks moving.</p></article>
-        <article><span class="label">Expenses</span><h3>Share the bill fairly.</h3><p>Choose the roommates sharing an expense and preview a deterministic split in cents. Scan a receipt inside the app, review OCR suggestions, and optionally upload its photo.</p></article>
-        <article><span class="label">Chat</span><h3>Keep it in the household.</h3><p>Send live text messages with sender names and sync feedback. Dictate into the editable composer, review the words, then send. Unsent drafts are preserved.</p></article>
-        <article><span class="label">Settings</span><h3>Make it feel like yours.</h3><p>Choose system, light, or dark theme; a default chore view; and a default expense split. All three preferences are stored locally using DataStore.</p></article>
+
+    <section class="section alt" id="the-app" aria-labelledby="the-app-title">
+      <div class="wrap">
+        <h2 id="the-app-title">The App</h2>
+        <p class="lead"><strong>Roommates share a home. Now they can share the coordination.</strong> Four screens cover the everyday work, a shared Firebase backend keeps everyone connected, and membership rules keep each household's data private.</p>
+        <div class="features">
+          <article class="feature">
+            <span class="icon c-green" aria-hidden="true">checklist</span>
+            <h3 class="c-green">Chores</h3>
+            <p><strong>Know whose turn it is.</strong> Create and assign chores with due dates. Complete one and your roommates see it live. Repeating schedules and optional rotation keep recurring tasks moving.</p>
+          </article>
+          <article class="feature">
+            <span class="icon c-blue" aria-hidden="true">receipt_long</span>
+            <h3 class="c-blue">Expenses</h3>
+            <p><strong>Share the bill fairly.</strong> Choose who's sharing an expense and preview a deterministic split in cents. Scan a receipt in the app, review the suggestions, and optionally upload its photo.</p>
+          </article>
+          <article class="feature">
+            <span class="icon c-amber" aria-hidden="true">chat</span>
+            <h3 class="c-amber">Chat</h3>
+            <p><strong>Keep it in the household.</strong> Live messages with sender names and sync feedback. Dictate into the composer, review the words, then send. Unsent drafts are kept.</p>
+          </article>
+          <article class="feature">
+            <span class="icon c-gray" aria-hidden="true">settings</span>
+            <h3 class="c-gray">Settings</h3>
+            <p><strong>Make it feel like yours.</strong> Pick a system, light, or dark theme, a default chore view, and a default expense split. All three are saved on the device with DataStore.</p>
+          </article>
+        </div>
       </div>
     </section>
-    <section class="section journal" id="journal">
-      <div class="section-heading"><div><p class="eyebrow">Development journal</p><h2>From a shared idea<br>to a shared household.</h2></div><p>Implementation updates supported by the repository history. Milestone presentation materials are linked where available.</p></div>
-      <div class="timeline">
-        <article><p class="date">Pitch materials</p><h3>The project proposal</h3><p>The pitch deck is available for the course presentation. It is linked as supplied by the team; access permissions should be checked before grading.</p><a href="https://docs.google.com/presentation/d/1qo03UOovuM3Z9-Uvk242wLxh_rWuSTiIngM0jX1CJ8Q/edit?usp=sharing">Open the pitch deck</a></article>
-        <article><p class="date">Show &amp; Tell 1 · Week of November 9</p><h3>Design and backend planning</h3><p>The milestone calls for screen wireframes, Firestore collections, security rules, and division of labor. The team will add its original milestone materials here before final submission.</p></article>
-        <article><p class="date">November 18, 2026</p><h3>The core app takes shape</h3><p>The repository records authentication, household onboarding, chores, expenses, chat, settings, Firebase integration, and a manual emulator test plan.</p><a href="https://github.com/RaheelASyed/RoomEase/commit/6c219f5">View the implementation</a></article>
-        <article><p class="date">November 19, 2026 · Show &amp; Tell 2 period</p><h3>Everyday details, refined</h3><p>Repeating chores, editing and deletion, a weekly chore board, and member removal were added. This update describes recorded development; it does not claim a particular presentation outcome.</p><a href="https://github.com/RaheelASyed/RoomEase/commit/e65882d">View the update</a></article>
-        <article><p class="date">December 2, 2026</p><h3>Shared receipts, with limits</h3><p>Receipt sharing and Google sign-in integration were followed by server-enforced upload quotas, immutable receipt files, and live Firebase setup. The latest security suite passed 60 tests.</p><a href="https://github.com/RaheelASyed/RoomEase/commit/2aa9346">View the upload protections</a></article>
+
+    <section class="section" id="journal" aria-labelledby="journal-title">
+      <div class="wrap">
+        <h2 id="journal-title">Journal</h2>
+        <p class="lead"><strong>From a shared idea to a shared household.</strong> Updates drawn from the repository history, with milestone materials linked where they exist.</p>
+        <ol class="journal">
+          <li class="entry">
+            <p class="when">Pitch materials</p>
+            <div>
+              <h3>The Project Proposal</h3>
+              <p>The pitch deck is available for the course presentation. It's linked as supplied by the team; check its sharing permissions before grading.</p>
+              <a class="more" href="https://docs.google.com/presentation/d/1qo03UOovuM3Z9-Uvk242wLxh_rWuSTiIngM0jX1CJ8Q/edit?usp=sharing">Open the pitch deck</a>
+            </div>
+          </li>
+          <li class="entry">
+            <p class="when">Week of November 9<br>Show &amp; Tell 1</p>
+            <div>
+              <h3>Design and Backend Planning</h3>
+              <p>This milestone calls for screen wireframes, Firestore collections, security rules, and a division of labor. The team will add its original milestone materials here before final submission.</p>
+            </div>
+          </li>
+          <li class="entry">
+            <p class="when"><time datetime="2026-11-18">November 18, 2026</time></p>
+            <div>
+              <h3>The Core App Takes Shape</h3>
+              <p>Authentication, household onboarding, chores, expenses, chat, settings, Firebase integration, and a manual emulator test plan.</p>
+              <a class="more" href="https://github.com/RaheelASyed/RoomEase/commit/6c219f5">View the implementation</a>
+            </div>
+          </li>
+          <li class="entry">
+            <p class="when"><time datetime="2026-11-19">November 19, 2026</time><br>Show &amp; Tell 2 period</p>
+            <div>
+              <h3>Everyday Details, Refined</h3>
+              <p>Repeating chores, editing and deletion, a weekly chore board, and member removal. This describes recorded development, not a particular presentation outcome.</p>
+              <a class="more" href="https://github.com/RaheelASyed/RoomEase/commit/e65882d">View the update</a>
+            </div>
+          </li>
+          <li class="entry">
+            <p class="when"><time datetime="2026-12-02">December 2, 2026</time></p>
+            <div>
+              <h3>Shared Receipts, with Limits</h3>
+              <p>Receipt sharing and Google sign-in, followed by server-enforced upload quotas, immutable receipt files, and live Firebase setup. The latest security suite passed 60 tests.</p>
+              <a class="more" href="https://github.com/RaheelASyed/RoomEase/commit/2aa9346">View the upload protections</a>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
-    <section class="section" id="team">
-      <p class="eyebrow">The team</p><h2>Built together.</h2>
-      <div class="team-grid"><article><div class="avatar" aria-hidden="true">AK</div><h3>Alif Khokhar</h3><p>Co-developer</p></article><article><div class="avatar blue-avatar" aria-hidden="true">RS</div><h3>Raheel Syed</h3><p>Co-developer</p></article></div>
-      <p class="notice">Individual contribution descriptions will be added by the team before final submission.</p>
+
+    <section class="section alt" id="the-team" aria-labelledby="the-team-title">
+      <div class="wrap">
+        <h2 id="the-team-title">The Team</h2>
+        <p class="lead"><strong>Built together.</strong> RoomEase is a pair project for CS 4720.</p>
+        <div class="people">
+          <div class="person">
+            <span class="avatar" aria-hidden="true">AK</span>
+            <div><h3>Alif Khokhar</h3><p>Co-developer</p></div>
+          </div>
+          <div class="person">
+            <span class="avatar green" aria-hidden="true">RS</span>
+            <div><h3>Raheel Syed</h3><p>Co-developer</p></div>
+          </div>
+        </div>
+        <p class="aside">Individual contribution descriptions will be added by the team before final submission.</p>
+      </div>
     </section>
-    <section class="section status-section" id="status">
-      <p class="eyebrow">Demo &amp; submission</p><h2>What is verified.<br>What still needs a device.</h2>
-      <div class="status-grid"><div><h3>Checked</h3><ul><li>Live-config Android APK builds and has a valid signature.</li><li>31 Kotlin unit tests passed.</li><li>60 Firebase security and upload-limit tests passed.</li><li>Lint reports zero errors; six dependency update warnings.</li><li>Live Firestore and Storage rules match the tested files.</li></ul></div><div><h3>Final device checks pending</h3><ul><li>Google account-picker sign-in.</li><li>Camera capture, OCR, receipt upload and viewing.</li><li>Microphone dictation with real speech.</li><li>Settings persistence and interruption recovery.</li></ul></div></div>
-      <div class="screenshots"><p class="label">Final app screenshots</p><h3>To be added after device verification.</h3><p>The illustration above explains the app's features. It is not a screenshot or evidence that the remaining device checks passed.</p></div>
-      <p class="small">AI assistance: Claude assisted initial development. OpenAI Codex / ChatGPT assisted later implementation, security, testing, deployment and documentation. The submitting team is responsible for understanding and explaining the work. See the repository README for the full disclosure.</p>
+
+    <section class="section" id="status" aria-labelledby="status-title">
+      <div class="wrap">
+        <h2 id="status-title">Status</h2>
+        <p class="lead"><strong>What's verified,</strong> and what still needs a real device before the demo.</p>
+        <div class="lists">
+          <div>
+            <h3 id="verified-title">Verified</h3>
+            <ul class="group" aria-labelledby="verified-title">
+              <li><span class="icon ok" aria-hidden="true">check_circle</span>Live-config Android APK builds and has a valid signature.</li>
+              <li><span class="icon ok" aria-hidden="true">check_circle</span>31 Kotlin unit tests passed.</li>
+              <li><span class="icon ok" aria-hidden="true">check_circle</span>60 Firebase security and upload-limit tests passed.</li>
+              <li><span class="icon ok" aria-hidden="true">check_circle</span>Lint reports zero errors and six dependency update warnings.</li>
+              <li><span class="icon ok" aria-hidden="true">check_circle</span>Live Firestore and Storage rules match the tested files.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 id="device-title">Needs a Device</h3>
+            <ul class="group" aria-labelledby="device-title">
+              <li><span class="icon wait" aria-hidden="true">schedule</span>Google account-picker sign-in.</li>
+              <li><span class="icon wait" aria-hidden="true">schedule</span>Camera capture, text recognition, receipt upload and viewing.</li>
+              <li><span class="icon wait" aria-hidden="true">schedule</span>Microphone dictation with real speech.</li>
+              <li><span class="icon wait" aria-hidden="true">schedule</span>Settings persistence and interruption recovery.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="fineprint">
+          <p>Screenshots of the real app will be added after device verification. The feature panel at the top of this page is an illustration, not a screenshot or evidence that the remaining checks passed.</p>
+          <p>AI assistance: Claude assisted initial development. OpenAI Codex / ChatGPT assisted later implementation, security, testing, deployment and documentation. The submitting team is responsible for understanding and explaining the work. See the repository README for the full disclosure.</p>
+        </div>
+      </div>
     </section>
   </main>
-  <footer><a class="wordmark" href="#">RoomEase</a><p>CS 4720 · Fall 2026</p><a href="https://github.com/RaheelASyed/RoomEase/blob/main/README.md">Documentation &amp; installation guidance</a></footer>
+
+  <footer>
+    <div class="wrap">
+      <div class="rule">
+        <span>RoomEase · CS 4720 · Fall 2026</span>
+        <a href="https://github.com/RaheelASyed/RoomEase/blob/main/README.md">Documentation and installation guidance</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
