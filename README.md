@@ -2,6 +2,19 @@
 
 RoomEase is a native Android app (Kotlin, Jetpack Compose, Material 3) that helps roommates share chores, split expenses (with on-device receipt scanning), and message each other. It is a pair project for CS 4720, Fall 2026.
 
+## Submission images — file paths
+
+This README is at the **repository root: `README.md`**. All four images are committed to the repository at these exact paths, relative to the repository root:
+
+| Image | Repository file path |
+|---|---|
+| Complete Firebase security rules | [`docs/assets/diagrams/RoomEase-Firebase-Security-Rules.png`](docs/assets/diagrams/RoomEase-Firebase-Security-Rules.png) |
+| Firestore rules | [`docs/assets/diagrams/RoomEase-Firestore-Rules.png`](docs/assets/diagrams/RoomEase-Firestore-Rules.png) |
+| Storage rules | [`docs/assets/diagrams/RoomEase-Storage-Rules.png`](docs/assets/diagrams/RoomEase-Storage-Rules.png) |
+| Architecture and security overview | [`docs/assets/diagrams/RoomEase-Architecture-and-Security-Diagram.png`](docs/assets/diagrams/RoomEase-Architecture-and-Security-Diagram.png) |
+
+The rule images are accurate source renderings, not Firebase Console screenshots. The overview is the final AI-generated summary diagram.
+
 ## Install the app (professor / evaluator)
 
 The APK is **distributed privately** through the course submission or a restricted file-sharing link supplied directly to the professor. It is not published as a public GitHub Release, and the public project webpage does not contain an APK download link.
