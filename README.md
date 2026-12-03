@@ -32,14 +32,14 @@ If an earlier RoomEase build uses a different teammate's signing key, Android ma
 
 - [Pitch slides](https://docs.google.com/presentation/d/1qo03UOovuM3Z9-Uvk242wLxh_rWuSTiIngM0jX1CJ8Q/edit?usp=sharing)
 - [Public project webpage](https://raheelasyed.github.io/RoomEase/) — live on GitHub Pages from `main` → `/docs`. Source: [docs/index.html](docs/index.html).
-- Team: **Alif Khokhar and Raheel Syed**. Contributions are listed below and on the project webpage.
+- Team: **Ali Khokhar and Raheel Syed**. Contributions are listed below and on the project webpage.
 - Final screenshots: **Raheel is adding screenshots from the actual app**. No mockup is presented as a real screenshot.
 - Supporting submission diagrams: [complete security rules](docs/assets/diagrams/RoomEase-Firebase-Security-Rules.png), [Firestore rules](docs/assets/diagrams/RoomEase-Firestore-Rules.png), [Storage rules](docs/assets/diagrams/RoomEase-Storage-Rules.png), and [architecture/security overview](docs/assets/diagrams/RoomEase-Architecture-and-Security-Diagram.png). These are diagrams/source renderings, not app or Firebase Console screenshots.
 - Private APK delivery and professor access to the pitch slides: **completed, confirmed by the team on December 3, 2026**.
 
 | Team member | Contributions |
 |---|---|
-| Ali (Alif Khokhar) | Expenses Functionality; Receipt & Bill Scanning; In-App Messaging; User Settings; Firebase & Security; Testing & Integration |
+| Ali Khokhar | Expenses Functionality; Receipt & Bill Scanning; In-App Messaging; User Settings; Firebase & Security; Testing & Integration |
 | Raheel Syed | Authentication & Accounts; Create & Join Households; Chores Functionality; Home Dashboard; UI, Navigation, & Polish; Testing & Integration |
 
 ### Show & Tell 1 update
