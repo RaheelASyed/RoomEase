@@ -15,7 +15,7 @@ Storage rules allow only the expense payer, while still a member, to create a JP
 
 Firestore permits only the payer to change `receiptUploaded` from absent/false to true, without changing the money or other fields. There is no atomic transaction spanning Storage and Firestore: this flag is a UI availability marker, not a security authority. Firestore rules cannot prove bytes exist in Storage. If upload succeeds but the flag write fails, retry checks object metadata and repairs the flag without re-uploading. Storage authorization depends on membership and a permanently consumed permit, not the availability flag. A malicious payer can mark their own missing receipt as uploaded; the viewer then reports a download error. Client deletion of expenses can orphan uploaded files; administrative cleanup is manual. Previously downloaded images cannot be revoked from someone who already saved a copy.
 
-### Local demo without billing
+### Local demo (emulators, no billing needed)
 
 From `firestore-tests`, install the existing dependencies with `npm ci`, then run `npm test` for the Firestore and Storage rule suites. They run files sequentially against `demo-roomease` so database resets cannot interfere with cross-service lookups.
 
@@ -36,17 +36,18 @@ adb reverse tcp:9199 tcp:9199
 
 The explicit debug flag selects `config/emulator/firebase-demo.json`; these are fake local identifiers, not credentials for a live project. Initialize the emulator's receipt control once using the instructions in [UPLOAD_SAFETY.md](UPLOAD_SAFETY.md) before trying an upload. The demo config has no Google OAuth client. Normal builds never fall back to it, and release builds always disable emulator connections.
 
-### Live Storage setup (requires separate approval)
+### Live Storage setup (done)
 
-Cloud Storage for Firebase requires Blaze billing: [official Android setup](https://firebase.google.com/docs/storage/android/start). This change does not enable billing, create a bucket, or deploy rules.
+Cloud Storage for Firebase requires the Blaze plan ([official Android setup](https://firebase.google.com/docs/storage/android/start)). The project owner turned on Blaze on purpose for receipt uploads. The live project is now set up:
 
-After the project owner approves live Storage:
+1. The default Storage bucket exists (`US-EAST1`, uniform access, public access prevention enforced), with restricted rules and never public test rules.
+2. The updated Android `google-services.json` with `storage_bucket` is in `app/google-services.json` (git-ignored) on the build machines.
+3. `firestore.rules` and `storage.rules` are deployed and match the tested files. The Storage service agent has `roles/firebaserules.firestoreServiceAgent`, which the cross-service rules need ([Firebase cross-service rules](https://firebase.google.com/docs/storage/security/rules-conditions)).
+4. The receipt upload counter is set up (see [UPLOAD_SAFETY.md](UPLOAD_SAFETY.md)), and there is a USD $1/month budget alert. The alert only notifies; it is not a spending cap.
 
-1. Create the default Storage bucket in the existing Firebase project. Use restricted rules, never public test rules.
-2. Download the updated Android `google-services.json` with `storage_bucket`, and place it at `app/google-services.json` (git-ignored).
-3. Publish both `firestore.rules` and `storage.rules` with the Firebase CLI. Cross-service Storage rules require enabling the Storage service's Firestore permission when prompted. See [Firebase cross-service rules](https://firebase.google.com/docs/storage/security/rules-conditions).
-4. The owner can deploy the reviewed configuration using `firebase deploy --only firestore:rules,firestore:indexes,storage --project YOUR_PROJECT_ID`. This command has not been run by this implementation.
-5. Install a normal debug build, without the emulator property, and test using two household accounts plus an outsider.
+To redeploy after changing the rules: `firebase deploy --only firestore:rules,firestore:indexes,storage --project YOUR_PROJECT_ID`.
+
+What's left: install a normal debug build (without the emulator property) and test it with two household accounts plus an outsider.
 
 ## Google sign-in
 
@@ -90,8 +91,8 @@ Device checks and real Google sign-in remain pending until run; passing compilat
 | From `firestore-tests`: `.\node_modules\.bin\firebase.cmd emulators:exec --only firestore,storage --project demo-roomease --config ../firebase.json 'node --test --test-concurrency=1 rules.test.mjs storage.test.mjs'` | Passed. 47 security tests, 0 failures. Covers payer uploads, member reads, outsider/unauthenticated denial, immutable published files, size/type/path checks, membership removal, and receipt metadata permissions. |
 | `.\gradlew.bat signingReport --console=plain` | Printed this machine's debug fingerprints, recorded above. |
 | `git diff --check` | Passed. |
-| Normal build without emulator property | Blocked by missing real `app/google-services.json`; the emulator-only config does not replace it. |
+| Normal build without emulator property | Initially blocked by the missing live `app/google-services.json`; after live setup, a live-config debug APK built (see README). |
 | `adb devices` | No connected device/emulator, so Android interaction and physical-camera tests were not run. |
-| Real Google sign-in, live Storage upload | Pending project configuration and device verification. No billing or live deployment was performed. |
+| Real Google sign-in, live Storage upload | Project configured: Blaze is on, the bucket exists, and rules are deployed. Device verification is still pending. |
 
 Dependencies were installed using the bundled pnpm (`install --ignore-scripts --lockfile=false`) because npm was not on PATH. The existing npm lockfile and dependency versions were preserved. Early runs exposed the missing live configuration and a cross-service test-project mismatch; the final passing emulator run uses the explicit demo config and one shared test project with sequential test files.

@@ -46,7 +46,7 @@ The design follows the Figma *Mockups v2 (Android)* page: brand green `#1E7D5A` 
 
 ### Requirements
 - Android Studio (2026.x) with Android SDK 37. The project targets SDK 37 and requires at least SDK 26.
-- Firebase Auth and Firestore work on **Spark**. Optional receipt uploads use Cloud Storage, which requires **Blaze** for a live project. Local emulator uploads need no billing. No Cloud Functions are used. See [receipt upload and Google sign-in setup](docs/UPLOAD_AND_GOOGLE_SETUP.md). Billing and live deployment remain manual approval steps.
+- Firebase Auth and Firestore work on **Spark**. Optional receipt uploads use Cloud Storage, which requires **Blaze** for a live project. Local emulator uploads need no billing. No Cloud Functions are used. See [receipt upload and Google sign-in setup](docs/UPLOAD_AND_GOOGLE_SETUP.md). Blaze is turned on for the live project on purpose, for receipt uploads.
 
 ### Firebase console (one time)
 1. **Register the Android app** with package `edu.virginia.cs4720.roomease`.
