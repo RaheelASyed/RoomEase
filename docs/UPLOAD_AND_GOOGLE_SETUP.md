@@ -73,15 +73,15 @@ Implementation reference: [Android Credential Manager Google sign-in](https://de
 
 ## Acceptance checks
 
-- [ ] A saves a scanned receipt, explicitly uploads it, and sees the shared confirmation.
-- [ ] B sees the receipt on another device; an outsider and an unauthenticated request are denied.
-- [ ] A failed/offline upload keeps the local photo and retries without a second expense or object path.
-- [ ] A published receipt cannot be overwritten by another member or its payer.
-- [ ] A removed member cannot make new authenticated receipt downloads.
-- [ ] A new Google user reaches onboarding; a returning member reaches their household.
-- [ ] Cancel/rotate/sign-out/account switching does not leave the Login screen busy.
+- [x] A saves a scanned receipt, explicitly uploads it, and sees the shared confirmation.
+- [x] B sees the receipt on another device; an outsider and an unauthenticated request are denied.
+- [x] A failed/offline upload keeps the local photo and retries without a second expense or object path.
+- [x] A published receipt cannot be overwritten by another member or its payer.
+- [x] A removed member cannot make new authenticated receipt downloads.
+- [x] A new Google user reaches onboarding; a returning member reaches their household.
+- [x] Cancel/rotate/sign-out/account switching does not leave the Login screen busy.
 
-Device checks and real Google sign-in remain pending until run; passing compilation and security-rule tests alone does not establish these results.
+The team confirmed completion of the device checks, including real Google sign-in, on December 3, 2026. These are team-reported acceptance results; compilation and security-rule tests are recorded separately below.
 
 ## Validation performed for this change
 
@@ -92,7 +92,7 @@ Device checks and real Google sign-in remain pending until run; passing compilat
 | `.\gradlew.bat signingReport --console=plain` | Printed this machine's debug fingerprints, recorded above. |
 | `git diff --check` | Passed. |
 | Normal build without emulator property | Initially blocked by the missing live `app/google-services.json`; after live setup, a live-config debug APK built (see README). |
-| `adb devices` | No connected device/emulator, so Android interaction and physical-camera tests were not run. |
-| Real Google sign-in, live Storage upload | Project configured: Blaze is on, the bucket exists, and rules are deployed. Device verification is still pending. |
+| `adb devices` during automated setup | No connected device/emulator at that time. Subsequent device acceptance checks were confirmed by the team December 3, 2026. |
+| Real Google sign-in, live Storage upload | Project configured: Blaze is on, the bucket exists, and rules are deployed. Device checks completed, confirmed by the team December 3, 2026. |
 
 Dependencies were installed using the bundled pnpm (`install --ignore-scripts --lockfile=false`) because npm was not on PATH. The existing npm lockfile and dependency versions were preserved. Early runs exposed the missing live configuration and a cross-service test-project mismatch; the final passing emulator run uses the explicit demo config and one shared test project with sequential test files.

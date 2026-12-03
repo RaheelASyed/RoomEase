@@ -2,7 +2,7 @@
 
 ## Enable the GitHub Pages website (repository owner)
 
-The account used for this work has push access, but no repository-administrator permission. Raheel or another repository administrator must enable Pages once:
+GitHub Pages is enabled and the website is live at https://raheelasyed.github.io/RoomEase/. The account used for this work has push access, but no repository-administrator permission. For reference, a repository administrator can configure Pages as follows:
 
 1. Open the RoomEase repository on GitHub.
 2. Choose **Settings → Pages**.
@@ -12,7 +12,7 @@ The account used for this work has push access, but no repository-administrator 
 
 The website source is `docs/index.html` and `docs/site.css`; `docs/.nojekyll` keeps it a plain static site. Future pushes to these files update the site. Enabling Pages publishes the contents of the `/docs` folder, so never put private APK links, account passwords, keys, or professor email addresses there.
 
-The page includes the supplied pitch-slide link, feature overview, development journal, team section, current verification status, and honest notices for contributions/screenshots that the team will add later. Check the pitch deck's sharing permissions independently.
+The page includes the pitch-slide link, feature overview, development journal, team contributions, and verification status. The team confirmed pitch-slide access, private APK delivery, and device acceptance checks on December 3, 2026. Raheel is adding the final screenshots.
 
 ## Share the APK only with the professor
 

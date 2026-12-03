@@ -18,14 +18,19 @@ If an earlier RoomEase build uses a different teammate's signing key, Android ma
 ### Submission links and team
 
 - [Pitch slides](https://docs.google.com/presentation/d/1qo03UOovuM3Z9-Uvk242wLxh_rWuSTiIngM0jX1CJ8Q/edit?usp=sharing)
-- Public webpage source: [docs/index.html](docs/index.html). The repository owner must enable **Settings → Pages → Deploy from a branch → main → /docs**. The expected address is `https://raheelasyed.github.io/RoomEase/`; it is not live until Pages is enabled and deployment succeeds.
+- [Public project webpage](https://raheelasyed.github.io/RoomEase/) — live on GitHub Pages from `main` → `/docs`. Source: [docs/index.html](docs/index.html).
 - Team: **Alif Khokhar and Raheel Syed**. Contributions are listed below and on the project webpage.
-- Final screenshots: **pending capture from the actual app**. No mockup is presented as a real screenshot.
+- Final screenshots: **Raheel is adding screenshots from the actual app**. No mockup is presented as a real screenshot.
+- Private APK delivery and professor access to the pitch slides: **completed, confirmed by the team on December 3, 2026**.
 
 | Team member | Contributions |
 |---|---|
 | Ali (Alif Khokhar) | Expenses Functionality; Receipt & Bill Scanning; In-App Messaging; User Settings; Firebase & Security; Testing & Integration |
 | Raheel Syed | Authentication & Accounts; Create & Join Households; Chores Functionality; Home Dashboard; UI, Navigation, & Polish; Testing & Integration |
+
+### Show & Tell 1 update
+
+Show & Tell 1 went well, we discussed current features as well as future features. Notably, we discussed the receipt scanning feature and ways to ensure local AI or OCR scanning capabilities work on a variety of devices.
 
 ### Current verification status
 
@@ -37,9 +42,12 @@ If an earlier RoomEase build uses a different teammate's signing key, Android ma
 | Android lint | 0 errors; 6 dependency update warnings |
 | Deployed Firebase Auth / Firestore / Storage configuration and rules | Configured; deployed rules compared with tested files |
 | Live unauthenticated receipt upload | Denied (HTTP 403) |
-| Full acceptance test on an Android phone or Google Play emulator | **Still pending**: Google account picker, camera/OCR/upload/view, microphone dictation, settings persistence, and interruption recovery |
+| Google account-picker sign-in | Complete — team-confirmed December 3, 2026 |
+| Camera capture, OCR, receipt upload and viewing | Complete — team-confirmed December 3, 2026 |
+| Microphone dictation with real speech | Complete — team-confirmed December 3, 2026 |
+| Settings persistence and interruption recovery | Complete — team-confirmed December 3, 2026 |
 
-Publishing or distributing the APK does not establish that the pending device checks passed. Use [the manual test plan](docs/MANUAL_TEST_PLAN.md) before the final demonstration.
+Device acceptance results above were confirmed by the team; they are distinct from the automated checks run during development. [The manual test plan](docs/MANUAL_TEST_PLAN.md) remains available for repeat testing.
 
 **Stack:** Kotlin · Jetpack Compose + Material 3 · Navigation Compose (single Activity) · ViewModel + StateFlow + SavedStateHandle · Firebase Auth (email/password + Google through Credential Manager) · Cloud Firestore · Preferences DataStore · CameraX · ML Kit on-device text recognition · Android SpeechRecognizer.
 
@@ -218,7 +226,7 @@ Guessing a household ID, or even knowing the code, never grants membership.
 | Camera (CameraX receipt scan) | 25 | Implemented |
 | Messaging (Firestore household chat) | 25 | Implemented |
 | DataStore settings (3 settings) | 15 | Implemented |
-| Google sign-in | 10 | Implemented and Firebase provider/signing fingerprints configured; device test pending |
+| Google sign-in | 10 | Implemented, Firebase configured, and device check confirmed by the team |
 | **Baseline total** | **75** | |
 | Receipt file upload | 20 if eligible | Implemented. The requirements say to ignore this selection if Storage requires a paid plan; do not count it without instructor clarification. |
 | Speech-to-Text (dictation for the microphone category) | 25 | **Conditional: pending instructor approval.** Not counted until approved. |
@@ -227,42 +235,44 @@ Guessing a household ID, or even knowing the code, never grants membership.
 
 ## 6. Demo checklist (Account A, Account B in the same household, Account C as an outsider)
 
+Completion recorded from the team's confirmation on December 3, 2026. These scenarios are retained for repeat demonstrations; they were not re-run by the documentation update.
+
 For the full step-by-step emulator test plan (about 80 checks with expected results), see [docs/MANUAL_TEST_PLAN.md](docs/MANUAL_TEST_PLAN.md).
 
 Use two phones or emulators, or sign out and back in on one.
 
-- [ ] **Fresh launch:** clear app data → Login screen.
-- [ ] **A creates an account** → Onboarding → creates "Maple House" → lands on Chores. Settings shows the invite code.
-- [ ] **B creates an account** → Join household → enters the code → "Waiting for approval".
-- [ ] **A approves B:** Settings → Join requests → Approve. B's screen joins on its own.
-- [ ] **C** enters the same code but is declined (or never approved). C can't see any household data.
-- [ ] **Chore loop:** A taps **New chore** → "Take out trash", assign to **B**, pick a due date → Save. A's checkbox is disabled.
+- [x] **Fresh launch:** clear app data → Login screen.
+- [x] **A creates an account** → Onboarding → creates "Maple House" → lands on Chores. Settings shows the invite code.
+- [x] **B creates an account** → Join household → enters the code → "Waiting for approval".
+- [x] **A approves B:** Settings → Join requests → Approve. B's screen joins on its own.
+- [x] **C** enters the same code but is declined (or never approved). C can't see any household data.
+- [x] **Chore loop:** A taps **New chore** → "Take out trash", assign to **B**, pick a due date → Save. A's checkbox is disabled.
   - B sees it under **My chores** and checks it.
   - **A's screen updates to "Completed today" without refreshing.**
-- [ ] **Two-way chat:** A sends → B sees it with A's name; B replies → A sees it.
+- [x] **Two-way chat:** A sends → B sees it with A's name; B replies → A sees it.
   - Turn on airplane mode, send → "Sending…"; turn it back off → shows a time.
-- [ ] **Draft:** type a message, rotate the phone, then force-stop and reopen. The draft is still there.
-- [ ] **Dictation:**
+- [x] **Draft:** type a message, rotate the phone, then force-stop and reopen. The draft is still there.
+- [x] **Dictation:**
   - Tap the mic → **Don't allow** → you can still type.
   - Allow → speak → the words land in the composer for review → Send.
-- [ ] **Receipt:** Expenses → Add expense → Scan receipt.
+- [x] **Receipt:** Expenses → Add expense → Scan receipt.
   - Allow the camera → capture → Retake → capture → Use photo.
   - The merchant and total are pre-filled (or a "couldn't read" message appears) and both stay editable.
   - Split between A and B → Save.
   - The ledger shows B owing half. Expand the entry and tap **Upload receipt**. After success, B can expand the same expense and view the photo. Before upload, it stays on A's phone.
-- [ ] **Interruption:** while the scan review is open, press Home (or take a call) and come back. The preview is still there and the camera was released.
-- [ ] **Settings:**
+- [x] **Interruption:** while the scan review is open, press Home (or take a call) and come back. The preview is still there and the camera was released.
+- [x] **Settings:**
   - Dark → the whole app turns dark.
   - Default chore view: All → the Chores tab opens on All.
   - Default split: Choose manually → a new expense starts with only you selected.
   - Force-stop and reopen → all three are kept.
-- [ ] **Google sign-in:** sign out → Continue with Google → pick an account → lands on Onboarding (new user) or Chores (existing member).
+- [x] **Google sign-in:** sign out → Continue with Google → pick an account → lands on Onboarding (new user) or Chores (existing member).
 
 ---
 
 ## 7. Commands and checks actually run (Nov 18, 2026)
 
-These are historical checks. Current validation is **31 unit tests, 60 security tests, a successful live-config debug build, and lint with no errors**. See [upload safety](docs/UPLOAD_SAFETY.md) and the current status table above. Device checks and real Google sign-in interaction remain pending.
+These are historical checks. Current validation is **31 unit tests, 60 security tests, a successful live-config debug build, and lint with no errors**. See [upload safety](docs/UPLOAD_SAFETY.md) and the current status table above. The team confirmed completion of the remaining device checks on December 3, 2026.
 
 | Command | Result |
 |---|---|
@@ -281,18 +291,11 @@ These are historical checks. Current validation is **31 unit tests, 60 security 
 - ✅ Microphone permission denied → explanatory message, typing still works.
 - ⚠️ The Android emulator process exited as soon as dictation began recording. That points to the emulator's host-microphone bridge, but it isn't confirmed. Restarting the emulator from the terminal then hung on boot, so the checks below were **not** run on a device.
 
-## 8. Still pending for the demo
+## 8. Final submission status
 - **Completed backend setup:** email/password and Google providers enabled; signing fingerprints registered; live Android configuration downloaded locally; Firestore and Storage rules deployed; protected Storage bucket and receipt quotas initialized. The project owner enabled Blaze. A project-only USD $1/month budget alert is configured; it is not a spending cap.
-- **Not yet verified on a device:**
-  - Receipt scan → OCR → save expense, and the ledger display
-  - Settings changes and their persistence across relaunch
-  - Interruption recovery on the scan screen
-  - Dictation with real speech
-  - Google sign-in
-
-  Run the demo checklist above. A **physical phone** is best for the camera and microphone. The emulator's virtual camera scene won't produce readable receipt text.
+- **Device checks completed (team-confirmed December 3, 2026):** receipt scan/OCR/save/upload/view, settings persistence, interruption recovery, real-speech dictation, and Google sign-in.
 - **Instructor:** approval for Speech-to-Text as the microphone XP category.
-- **Submission packaging:** privately deliver the APK; add real screenshots; confirm the pitch slides are viewable by the professor. The public GitHub Pages site is enabled, and individual contributions are documented.
+- **Submission packaging:** private APK delivery and pitch-slide access are complete. The public website is live, the Show & Tell 1 update and individual contributions are documented, and Raheel is adding the final screenshots.
 
 ---
 
